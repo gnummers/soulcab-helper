@@ -14,6 +14,7 @@ Needs: Node 22 or newer (service), the .NET 10 SDK (app), makeappx from the Wind
 "release" builds the tagged commit in a clean worktree, never your working folder. It never publishes: a draft is only seen by you.
 It runs the code and tests of your working folder AS YOU: they could read your files and your gh login. Before you check a branch that
 somebody else wrote, read its changes first.
+Its temporary files go to the temp folder; set the environment variable WUBER_CI_TEMP to a folder on another drive when that one is full.
 Exit 0: all passed. Exit 1: something failed (the last line says what).
 #>
 param(
@@ -26,6 +27,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+if ($env:WUBER_CI_TEMP) {
+    New-Item -ItemType Directory -Path $env:WUBER_CI_TEMP -Force | Out-Null
+    $env:TEMP = $env:TMP = $env:TMPDIR = (Resolve-Path -LiteralPath $env:WUBER_CI_TEMP).ProviderPath
+}
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 function Say([string]$text) { Write-Host "ci: $text" }
