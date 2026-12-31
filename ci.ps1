@@ -6,7 +6,8 @@ ci.ps1: the CI of this repository, run on your own Windows PC. It replaces the G
   powershell -ExecutionPolicy Bypass -File ci.ps1 service             the list service's tests (Node 22)
   powershell -ExecutionPolicy Bypass -File ci.ps1 app                 the app: tests, the single-file exe, its --version, its picture, the MSIX package
   powershell -ExecutionPolicy Bypass -File ci.ps1 release -Tag v1.2.3           build everything a release needs into release-out\
-  powershell -ExecutionPolicy Bypass -File ci.ps1 release -Tag v1.2.3 -Draft    the same, then make the DRAFT release on GitHub
+  powershell -ExecutionPolicy Bypass -File ci.ps1 release -Tag v1.2.3 -Draft    make the DRAFT release on GitHub from what is in release-out\,
+                                                                       and build it first when it is not from this commit
 
 Needs: Node 22 or newer (service), the .NET 10 SDK (app), makeappx from the Windows SDK (MSIX package; -SkipMsix leaves it out of
 "app"), and for -Draft the GitHub command line tool gh, signed in. Works in Windows PowerShell 5.1 and PowerShell 7.
@@ -105,6 +106,28 @@ function Get-GitHubRepository {
     throw "origin ($origin) is not a GitHub repository"
 }
 
+# Stops when gh can not be used, or when the tag has a release or a draft already: GitHub allows a second draft for the same tag.
+function Assert-NoRelease([string]$repo) {
+    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'gh is not installed or not on the PATH' }
+    $answer = (& gh api "repos/$repo/releases?per_page=100" | Out-String)
+    if ($LASTEXITCODE -ne 0) { throw "gh can not read the releases of $repo (is it signed in? gh auth login)" }
+    $all = ConvertFrom-Json $answer
+    $there = @($all | Where-Object { $_.tag_name -eq $Tag })
+    if ($there) { throw "$Tag has a release or a draft on GitHub already: $($there[0].html_url) (delete the draft first to make it again)" }
+}
+
+# Is release-out\ complete, from this commit, and unchanged since?
+function Test-Built([string]$builtFrom, [string]$commit, [string[]]$paths) {
+    if (-not (Test-Path -LiteralPath $builtFrom)) { return $false }
+    $known = @(Get-Content -LiteralPath $builtFrom)
+    if ($known.Count -ne $paths.Count + 1 -or $known[0] -ne $commit) { return $false }
+    for ($i = 0; $i -lt $paths.Count; $i++) {
+        if (-not (Test-Path -LiteralPath $paths[$i])) { return $false }
+        if ((Get-FileHash -LiteralPath $paths[$i] -Algorithm SHA256).Hash -ne $known[$i + 1]) { return $false }
+    }
+    return $true
+}
+
 function New-Release {
     if ($Tag -notmatch '^v(\d+\.\d+\.\d+)$') { throw "-Tag must look like v1.2.3 (got '$Tag')" }
     $version = $Matches[1]
@@ -112,45 +135,55 @@ function New-Release {
     try {
         $commit = (& git rev-parse --verify --quiet "refs/tags/$Tag^{commit}" | Out-String).Trim()
         if (-not $commit) { throw "there is no tag $Tag here: make it first (git tag $Tag), or fetch it (git fetch --tags)" }
+        $out = Join-Path $root 'release-out'
+        $zip = Join-Path $out "WuberHelper-$version.zip"
+        $files = @($zip, "$zip.sha256", (Join-Path $out "msix/WuberHelper-$version-x64.msixupload"),
+            (Join-Path $out "msix/WuberHelper-$version-x64.msix"))
+        $notesPath = Join-Path $out 'release-notes.md'
+        # written last, so it is only there when everything before it is complete
+        $builtFrom = Join-Path $out 'built-from.txt'
         if ($Draft) {
             $repo = Get-GitHubRepository
+            Assert-NoRelease $repo
             # gh would otherwise make a missing tag itself, from whatever is on the default branch
             $there = @(& git ls-remote origin "refs/tags/$Tag" "refs/tags/$Tag^{}") | ForEach-Object { ($_ -split '\s+')[0] }
             if ($there -notcontains $commit) { throw "origin does not have the tag $Tag at $($commit.Substring(0, 9)): push it first (git push origin $Tag)" }
         }
 
-        $out = Join-Path $root 'release-out'
-        New-EmptyFolder $out
-        $tree = Join-Path ([System.IO.Path]::GetTempPath()) ('wuber-helper-' + [Guid]::NewGuid().ToString('N'))
-        Invoke-Checked 'git' @('worktree', 'add', '--quiet', '--detach', $tree, $commit)
-        try {
-            Build-App $tree $out $version
+        if ($Draft -and (Test-Built $builtFrom $commit (@($files) + $notesPath))) {
+            Say "release: using what was built from $($commit.Substring(0, 9)) before (delete $out to build it again)"
+        } else {
+            New-EmptyFolder $out
+            $tree = Join-Path ([System.IO.Path]::GetTempPath()) ('wuber-helper-' + [Guid]::NewGuid().ToString('N'))
+            Invoke-Checked 'git' @('worktree', 'add', '--quiet', '--detach', $tree, $commit)
+            try {
+                Build-App $tree $out $version
 
-            Say 'release: zip, checksum and notes'
-            $zipName = "WuberHelper-$version.zip"
-            $zip = Join-Path $out $zipName
-            $stage = Join-Path $out 'stage'
-            New-EmptyFolder $stage
-            Copy-Item -LiteralPath (Join-Path $out 'publish/WuberHelper.exe') -Destination $stage
-            Copy-Item -LiteralPath (Join-Path $tree 'LICENSE') -Destination $stage
-            Copy-Item -LiteralPath (Join-Path $tree 'app/README.txt') -Destination $stage
-            Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
-            $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-            [System.IO.File]::WriteAllText("$zip.sha256", "$hash  $zipName`n", $utf8NoBom)
+                Say 'release: zip, checksum and notes'
+                $zipName = Split-Path -Leaf $zip
+                $stage = Join-Path $out 'stage'
+                New-EmptyFolder $stage
+                Copy-Item -LiteralPath (Join-Path $out 'publish/WuberHelper.exe') -Destination $stage
+                Copy-Item -LiteralPath (Join-Path $tree 'LICENSE') -Destination $stage
+                Copy-Item -LiteralPath (Join-Path $tree 'app/README.txt') -Destination $stage
+                Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+                $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+                [System.IO.File]::WriteAllText("$zip.sha256", "$hash  $zipName`n", $utf8NoBom)
 
-            $notes = [System.IO.File]::ReadAllText((Join-Path $tree 'app/RELEASE-NOTES.md')).Replace('{{VERSION}}', $version)
-            if ($notes.Contains('{{')) { throw 'Unfilled template placeholder remaining in release notes.' }
-            $notesPath = Join-Path $out 'release-notes.md'
-            [System.IO.File]::WriteAllText($notesPath, $notes, $utf8NoBom)
-        } finally {
-            & git worktree remove --force $tree
+                $notes = [System.IO.File]::ReadAllText((Join-Path $tree 'app/RELEASE-NOTES.md')).Replace('{{VERSION}}', $version)
+                if ($notes.Contains('{{')) { throw 'Unfilled template placeholder remaining in release notes.' }
+                [System.IO.File]::WriteAllText($notesPath, $notes, $utf8NoBom)
+            } finally {
+                & git worktree remove --force $tree
+            }
+            $sums = @(@($files) + $notesPath | ForEach-Object { (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash })
+            [System.IO.File]::WriteAllText($builtFrom, ((@($commit) + $sums) -join "`n") + "`n", $utf8NoBom)
         }
 
         if (-not $Draft) { Say "release: built $version from $($commit.Substring(0, 9)) into $out; nothing is on GitHub (-Draft makes the draft)"; return }
         Say "release: draft $Tag on $repo"
-        Invoke-Checked 'gh' @('release', 'create', $Tag, $zip, "$zip.sha256", (Join-Path $out "msix/WuberHelper-$version-x64.msixupload"),
-            (Join-Path $out "msix/WuberHelper-$version-x64.msix"), '--repo', $repo, '--verify-tag', '--draft',
-            '--title', "Wuber Helper $version", '--notes-file', $notesPath)
+        Invoke-Checked 'gh' (@('release', 'create', $Tag) + $files + @('--repo', $repo, '--verify-tag', '--draft',
+            '--title', "Wuber Helper $version", '--notes-file', $notesPath))
     } finally { Pop-Location }
 }
 
@@ -165,12 +198,14 @@ function Get-ChangedParts {
     if ($files -match '^ci\.ps1$') { return @('service', 'app') }
     $parts = @()
     if ($files -match '^service/') { $parts += 'service' }
-    if ($files -match '^app/') { $parts += 'app' }
+    # the app's tests also read RELEASE.md, CODE_SIGNING.md and the service's README
+    if ($files -match '^(app/|[^/]+$|service/README\.md$)') { $parts += 'app' }
     return $parts
 }
 
 $began = Get-Date
 try {
+    if ($What -ne 'release' -and ($Tag -or $Draft)) { throw '-Tag and -Draft only go with release: ci.ps1 release -Tag v1.2.3 -Draft' }
     if ($What -eq 'release') {
         New-Release
     } else {

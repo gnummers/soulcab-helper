@@ -13,8 +13,9 @@ How a Helper release is made (the steps 1.1.4 and 1.1.5 followed), with the webs
    is the CI (`-Changed` runs only the parts that differ from main).
 5. **Build.** Tag the release commit `v<x.y.z>` (the maintainer's), then
    `powershell -ExecutionPolicy Bypass -File ci.ps1 release -Tag v<x.y.z>`. It builds the tag in a clean worktree and puts the zip, its
-   `.sha256`, the `.msix` and `.msixupload` for the Store, the release notes and the window picture into `release-out/`. With the tag
-   pushed, `-Draft` also makes the draft release on GitHub. It never publishes.
+   `.sha256`, the `.msix` and `.msixupload` for the Store, the release notes and the window picture into `release-out/`. Try
+   that build out. With the tag pushed, the same command with `-Draft` then makes the draft release on GitHub from those very files.
+   It never publishes.
 6. **Website picture.** From the release build, make the picture of the main window for the website:
 
    ```
@@ -27,6 +28,6 @@ How a Helper release is made (the steps 1.1.4 and 1.1.5 followed), with the webs
    `width`/`height` in `site/pages/helper.html` when they change). Look at the picture before the PR: sample names only,
    nothing cut off. The maintainer's PC has a job tool, `helper-site-shot.py`, that does this whole step, site tests and
    gate included. `ci.ps1 release` also renders the picture, as `release-out/helper-window.png`.
-7. **Release PR and draft release.** Open the release PR (not merged until the maintainer says the release goes out) and a
-   draft GitHub release with the zip, `.sha256`, `.msix` and `.msixupload`. Publishing, the tag, the Store submission and
+7. **Release PR and draft release.** Open the release PR (not merged until the maintainer says the release goes out). The draft
+   GitHub release is the one that `-Draft` made in step 5, with the zip, `.sha256`, `.msix` and `.msixupload`; make no second one. Publishing, the tag, the Store submission and
    the "latest version" change for the list service are the maintainer's.
