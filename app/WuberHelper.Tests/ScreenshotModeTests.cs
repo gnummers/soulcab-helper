@@ -82,7 +82,7 @@ public sealed class ScreenshotModeTests
             Assert.False(Regex.IsMatch(code, @"\b" + Regex.Escape(banned) + @"\b"), $"ScreenshotMode.cs uses {banned}");
     }
 
-    // Every release makes the website picture: the release steps and the release workflow both run --screenshot.
+    // Every release makes the website picture: the release steps and the release script both run --screenshot.
     [Fact]
     public void ReleaseSteps_MakeTheWebsitePicture()
     {
@@ -90,8 +90,8 @@ public sealed class ScreenshotModeTests
         string steps = File.ReadAllText(Path.Combine(root, "RELEASE.md"));
         Assert.Contains("--screenshot", steps, StringComparison.Ordinal);
         Assert.Contains("site/assets/img/helper-window.webp", steps, StringComparison.Ordinal);
-        string workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "release.yml"));
-        Assert.Contains("'--screenshot'", workflow, StringComparison.Ordinal);
+        string script = File.ReadAllText(Path.Combine(root, "ci.ps1"));
+        Assert.Contains("'--screenshot'", script, StringComparison.Ordinal);
     }
 
     private static string AllText(Control root)
