@@ -11,6 +11,8 @@ ci.ps1: the CI of this repository, run on your own Windows PC. It replaces the G
 Needs: Node 22 or newer (service), the .NET 10 SDK (app), makeappx from the Windows SDK (MSIX package; -SkipMsix leaves it out of
 "app"), and for -Draft the GitHub command line tool gh, signed in. Works in Windows PowerShell 5.1 and PowerShell 7.
 "release" builds the tagged commit in a clean worktree, never your working folder. It never publishes: a draft is only seen by you.
+It runs the code and tests of your working folder AS YOU: they could read your files and your gh login. Before you check a branch that
+somebody else wrote, read its changes first.
 Exit 0: all passed. Exit 1: something failed (the last line says what).
 #>
 param(
@@ -87,6 +89,22 @@ function Test-App {
     Say "app: the results are in $out"
 }
 
+# owner/name of origin; an SSH address may use a name from ~/.ssh/config instead of github.com
+function Get-GitHubRepository {
+    $origin = (& git remote get-url origin | Out-String).Trim()
+    if ($origin -match '^https?://([^@/]+@)?(www\.)?github\.com/([^/]+/[^/]+?)(\.git)?/?$') { return $Matches[3] }
+    if ($origin -match '^(ssh://)?([^@/]+@)?([^/:@]+)(:\d+/|[:/])([^/:]+/[^/:]+?)(\.git)?/?$') {
+        $name = $Matches[3]
+        $repo = $Matches[5]
+        if ($name -notin @('github.com', 'ssh.github.com') -and $name -notlike '-*' -and (Get-Command ssh -ErrorAction SilentlyContinue)) {
+            $line = @(& ssh -G $name) -match '^hostname ' | Select-Object -First 1
+            if ($line) { $name = ($line -split ' ')[1] }
+        }
+        if ($name -in @('github.com', 'ssh.github.com')) { return $repo }
+    }
+    throw "origin ($origin) is not a GitHub repository"
+}
+
 function New-Release {
     if ($Tag -notmatch '^v(\d+\.\d+\.\d+)$') { throw "-Tag must look like v1.2.3 (got '$Tag')" }
     $version = $Matches[1]
@@ -94,10 +112,8 @@ function New-Release {
     try {
         $commit = (& git rev-parse --verify --quiet "refs/tags/$Tag^{commit}" | Out-String).Trim()
         if (-not $commit) { throw "there is no tag $Tag here: make it first (git tag $Tag), or fetch it (git fetch --tags)" }
-        $origin = (& git remote get-url origin | Out-String).Trim()
-        if ($origin -notmatch 'github\.com[:/]+([^/]+/[^/]+?)(\.git)?/?$') { throw "origin ($origin) is not a GitHub repository" }
-        $repo = $Matches[1]
         if ($Draft) {
+            $repo = Get-GitHubRepository
             # gh would otherwise make a missing tag itself, from whatever is on the default branch
             $there = @(& git ls-remote origin "refs/tags/$Tag" "refs/tags/$Tag^{}") | ForEach-Object { ($_ -split '\s+')[0] }
             if ($there -notcontains $commit) { throw "origin does not have the tag $Tag at $($commit.Substring(0, 9)): push it first (git push origin $Tag)" }
@@ -144,7 +160,7 @@ function Get-ChangedParts {
     try {
         $base = (& git merge-base origin/main HEAD | Out-String).Trim()
         if (-not $base) { throw 'cannot compare with origin/main: git fetch origin main' }
-        $files = @(& git diff --name-only $base) + @(& git ls-files --others --exclude-standard)
+        $files = @(& git diff --name-only --no-renames $base) + @(& git ls-files --others --exclude-standard)
     } finally { Pop-Location }
     if ($files -match '^ci\.ps1$') { return @('service', 'app') }
     $parts = @()
