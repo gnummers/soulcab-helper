@@ -81,15 +81,15 @@ To go back to the previous version: `npx wrangler rollback`.
 
 ## Soulcab's copy
 
-Soulcab runs its own copy on its own Cloudflare account, with `wrangler.soulcab.toml` and its own database. Nothing is copied from `helper.wuber.io`. Add `--config wrangler.soulcab.toml` to every command:
+Soulcab runs its own copy at `https://helper.soulcab.online`, on its own Cloudflare account. The domain `soulcab.online` is registered there too. It has its own config, `wrangler.soulcab.toml`, and its own database. Nothing is copied from `helper.wuber.io`. Add `--config wrangler.soulcab.toml` to every command:
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create soulcab-helper`, and paste the `database_id` it prints into `wrangler.soulcab.toml`.
 3. `npx wrangler d1 execute soulcab-helper --remote --file schema.sql --config wrangler.soulcab.toml`
-4. `npx wrangler deploy --config wrangler.soulcab.toml`. It prints the `workers.dev` address.
+4. `npx wrangler deploy --config wrangler.soulcab.toml`. This also attaches `helper.soulcab.online` and adds its DNS record.
 5. `npx wrangler secret put INSTALL_SALT --config wrangler.soulcab.toml` (at least 16 random characters) and the same for `ADMIN_TOKEN` (at least 24). Until `INSTALL_SALT` is set, uploads and removals are refused.
-6. Open `/v1/list/EU-PvE/H.json` at that address: it must show `"names":[]`.
+6. Open `https://helper.soulcab.online/v1/list/EU-PvE/H.json`: it must show `"names":[]`.
 
 Keep `INSTALL_SALT` the same for good. After a change, players' Helpers can no longer manage the names they added.
 
-The name removal form works only while the website and the service share a site, such as `soulcab.muthur.us.in` and `helper.soulcab.muthur.us.in`. From a `workers.dev` address browsers call the request `cross-site`, and the service refuses it.
+The name removal form works only while the website and the service share a site, such as `soulcab.online` and `helper.soulcab.online`. From a `workers.dev` address browsers call the request `cross-site`, and the service refuses it.

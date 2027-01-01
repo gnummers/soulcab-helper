@@ -3,16 +3,16 @@
 name = "soulcab-helper"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
-# The test address. At release, set this to false and add:
-# routes = [{ pattern = "helper.soulcab.muthur.us.in", custom_domain = true }]
-workers_dev = true
+workers_dev = false
+# soulcab.online is registered at Cloudflare, in the same account. Deploying adds the DNS record for this name.
+routes = [{ pattern = "helper.soulcab.online", custom_domain = true }]
 
 [vars]
 # The website whose name removal form is accepted. It must be on the same site as the service's own address.
-SITE_ORIGIN = "https://soulcab.muthur.us.in"
+SITE_ORIGIN = "https://soulcab.online"
 # Empty until Soulcab has a Helper release of its own: no update notice is given.
 HELPER_LATEST = ""
-HELPER_URL = "https://soulcab.muthur.us.in/helper/"
+HELPER_URL = "https://soulcab.online/helper/"
 HELPER_MIN_VERSION = ""
 # No bug inbox: there is no BUGS database.
 BUG_INBOX = "off"

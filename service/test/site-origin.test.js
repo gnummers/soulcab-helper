@@ -4,11 +4,11 @@ import { createBugHandler } from "../src/bugs.js";
 import { createHandler } from "../src/routes.js";
 import { createFakeStore } from "../src/store-fake.js";
 
-const SITE = "https://soulcab.muthur.us.in";
+const SITE = "https://soulcab.online";
 const SALT = "0123456789abcdef0123456789abcdef";
 
 const takeoff = (origin, method = "POST") =>
-  new Request("https://helper.soulcab.muthur.us.in/v1/takeoff", {
+  new Request("https://helper.soulcab.online/v1/takeoff", {
     method,
     headers: { "content-type": "application/json", origin, "sec-fetch-site": "same-site" },
     ...(method === "POST" ? { body: JSON.stringify({ name: "Mia Farwalker", realm: "EU-PvE" }) } : {}),
@@ -27,7 +27,7 @@ test("SITE_ORIGIN is the one website whose removal form is accepted", async () =
 test("the bug form follows SITE_ORIGIN too, and answers closed when it is off", async () => {
   const handler = createBugHandler({ store: null, env: { INSTALL_SALT: SALT, SITE_ORIGIN: SITE, BUG_INBOX: "off" } });
   const bug = (origin) =>
-    new Request("https://helper.soulcab.muthur.us.in/v1/bug", {
+    new Request("https://helper.soulcab.online/v1/bug", {
       method: "POST",
       headers: { "content-type": "application/json", origin, "sec-fetch-site": "same-site" },
       body: "{}",
