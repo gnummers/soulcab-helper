@@ -31,3 +31,7 @@ How a Helper release is made (the steps 1.1.4 and 1.1.5 followed), with the webs
    GitHub release is the one that `-Draft` made in step 5, with the zip and its `.sha256`; make no second one. The MSIX package is only
    checked, not released: it is unsigned, and Soulcab has no Store account. Publishing and the "latest version" change for the
    list service (`HELPER_LATEST`, after publishing) are the maintainer's.
+8. **Website and update notice.** After the release is public, deploy the Helper page to **https://soulcab.online/helper/** and check its
+   downloads there. `soulcab.online` is the website's address and has the same A record as `soulcab.muthur.us.in`, which only forwards
+   to it. Only then set `HELPER_LATEST` in `service/wrangler.soulcab.toml` and deploy the service, so that the update notice never
+   opens a missing page. `helper.soulcab.online` is the list service on Cloudflare, not the website, and has its own DNS records.
