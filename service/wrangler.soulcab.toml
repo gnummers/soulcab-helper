@@ -26,8 +26,8 @@ crons = ["*/15 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "soulcab-helper"
-# Paste the id that "wrangler d1 create soulcab-helper" prints. Not a secret.
-database_id = ""
+# Not a secret.
+database_id = "ca77add4-460d-40c2-a046-f1d0b98dccbc"
 
 [[ratelimits]]
 name = "SEND_LIMITER"

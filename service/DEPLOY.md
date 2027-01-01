@@ -90,6 +90,8 @@ Soulcab runs its own copy at `https://helper.soulcab.online`, on its own Cloudfl
 5. `npx wrangler secret put INSTALL_SALT --config wrangler.soulcab.toml` (at least 16 random characters) and the same for `ADMIN_TOKEN` (at least 24). Until `INSTALL_SALT` is set, uploads and removals are refused.
 6. Open `https://helper.soulcab.online/v1/list/EU-PvE/H.json`: it must show `"names":[]`.
 
+Steps 2, 3 and 5 are done: to update the service, run only steps 1 and 4. Cloudflare refuses the 15-minute job (code 10063) until the account has a `workers.dev` subdomain; opening **Workers** in the dashboard once creates it.
+
 Keep `INSTALL_SALT` the same for good. After a change, players' Helpers can no longer manage the names they added.
 
 The name removal form works only while the website and the service share a site, such as `soulcab.online` and `helper.soulcab.online`. From a `workers.dev` address browsers call the request `cross-site`, and the service refuses it.
