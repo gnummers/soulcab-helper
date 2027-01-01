@@ -10,7 +10,7 @@ Two parts, licensed under GPL-3.0 and made from the [Wuber Helper](https://githu
 | The app | `app/` (C#, .NET 10, Windows only) | A tray app. It reads the saved file of Soulcab and Wuber, sends the characters the player ticked, and writes the shared list into the game's addon folder |
 | The list service | `service/` (JavaScript, Cloudflare Worker with a D1 database) | Keeps the public lists at helper.soulcab.online |
 
-The addon is in [its own repository](https://github.com/gnummers/wuber) (it will be renamed to `soulcab`), and so is the website, on the branch `claude/soulcab-site`.
+The addon is in [its own repository](https://github.com/gnummers/soulcab), and so is the website, on the branch `claude/soulcab-site`.
 
 ## Hard rules
 - **Nothing is merged, tagged, released, deployed or sent to anyone without the maintainer's yes** for that step. No pushes to `main` and no force pushes. Never push to `WuberAddon/*`.
@@ -37,7 +37,7 @@ There are no GitHub Actions. `ci.ps1` is the check, and its first lines list the
 - Tests use made-up names and never send anything to the live service.
 - When the temp drive is short of room, set `WUBER_CI_TEMP` to a folder on another one.
 
-What still has to be tried by hand, with a real character and real game files: [docs/TESTING-TODO.md](https://github.com/gnummers/wuber/blob/claude/soulcab/docs/TESTING-TODO.md) in the addon's repository, section 2. What only a real run can prove gets a line there.
+What still has to be tried by hand, with a real character and real game files: [docs/TESTING-TODO.md](https://github.com/gnummers/soulcab/blob/main/docs/TESTING-TODO.md) in the addon's repository, section 2. What only a real run can prove gets a line there.
 
 ## Pull requests and releases
 - One topic per branch: `claude/<topic>` or `codex/<topic>`, from `main`. The pull request says what changed, which checks ran, and what is unproven.
