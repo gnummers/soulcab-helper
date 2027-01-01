@@ -16,7 +16,13 @@ public static partial class NameValidator
 /// server id of the character's GUID) are there when Wuber saved them; null when it did not (an older Wuber, a
 /// character with no side yet).
 /// </summary>
-public sealed record CharacterRecord(string Name, string RealmType, bool ListMe, bool WasDriver, bool IsCrew = false, string? Faction = null, long? ServerId = null);
+public sealed record CharacterRecord(string Name, string RealmType, bool ListMe, bool WasDriver, bool IsCrew = false, string? Faction = null, long? ServerId = null)
+{
+    /// <summary>Why <see cref="ListMe"/> is off, for the windows; null when it is on or nobody worked it out.</summary>
+    public string? OffText { get; init; }
+    /// <summary>The player may tick it in the Helper all the same: the addon that has it off is not the one in use.</summary>
+    public bool CanLiftOff { get; init; }
+}
 
 public sealed record DriverSighting(string Name, long At, string RealmType, bool Unlisted);
 
@@ -48,6 +54,10 @@ public sealed record AccountSnapshot(
     public IReadOnlyList<FeedbackMessage> Feedback { get; init; } = Feedback ?? Array.Empty<FeedbackMessage>();
     /// <summary>When the saved file this was read from was last written (UTC); null when not known.</summary>
     public DateTime? WrittenAtUtc { get; init; }
+    /// <summary>The addon that saved the file; null when not known.</summary>
+    public GameAddon? Addon { get; init; }
+    /// <summary>Snapshots with the same number come from one account folder (a count, never its name); null when not known.</summary>
+    public int? FolderNumber { get; init; }
     public IReadOnlyList<ChannelWorld> Channels { get; init; } = Array.Empty<ChannelWorld>();
     public const string UnknownRealmType = "unknown";
 }

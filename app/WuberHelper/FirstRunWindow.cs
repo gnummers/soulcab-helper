@@ -137,7 +137,7 @@ public sealed class FirstRunWindow : ThemedForm
         // Read first: reading looks at the game folder again, and may find more than was there when the Helper started.
         IReadOnlyList<AccountSnapshot> snapshots = _engine.ReadSnapshots();
         GameInstallInfo g = _engine.GameInfo;
-        _gameLabel.Text = g.Found ? GameFoundText(g, snapshots.Count) : "Game folder not found.";
+        _gameLabel.Text = g.Found ? GameFoundText(g, snapshots.Select((s, i) => s.FolderNumber ?? -1 - i).Distinct().Count()) : "Game folder not found.";
         _browseButton.Visible = !g.Found;
 
         string[] headers = ["CHARACTER", "REALM TYPE", "HORDE OR ALLIANCE?", "DRIVER, RIDER OR CLICKER?"];
@@ -159,8 +159,8 @@ public sealed class FirstRunWindow : ThemedForm
             string shownName = CharacterName.Display(ch.Name);
             var cb = new DarkCheckBox
             {
-                Text = ch.ListMe ? shownName : $"{shownName} (\"List me\" is off in Wuber)",
-                Enabled = ch.ListMe && !unsupportedRealm,
+                Text = ch.ListMe ? shownName : $"{shownName} ({ch.OffText ?? g.ListMeOffText})",
+                Enabled = (ch.ListMe || ch.CanLiftOff) && !unsupportedRealm,
                 Checked = ch.ListMe && !unsupportedRealm && ch.WasDriver && !ch.IsCrew,
                 Margin = new Padding(0, 4, 14, 4)
             };
@@ -254,12 +254,12 @@ public sealed class FirstRunWindow : ThemedForm
         }
     }
 
-    internal static string GameFoundText(GameInstallInfo g, int filesRead)
+    internal static string GameFoundText(GameInstallInfo g, int foldersRead)
     {
-        string text = $"Game folder found. Wuber {g.WuberVersion ?? ""} found.".Replace("  ", " ");
-        int found = g.SavedFiles.Count;
-        if (found > 1) text += $" Characters from {filesRead} of {found} account folders.";
-        else if (found == 1 && filesRead == 0) text += " Your saved file could not be read.";
+        string text = $"Game folder found. {g.AddonsText} found.";
+        int found = g.AccountFolderCount;
+        if (found > 1) text += $" Characters from {foldersRead} of {found} account folders.";
+        else if (found == 1 && foldersRead == 0) text += " Your saved file could not be read.";
         return text;
     }
 
@@ -272,7 +272,7 @@ public sealed class FirstRunWindow : ThemedForm
     {
         // A ticked character needs its realm type and side: the Helper does not guess them.
         List<string> missing = _rows
-            .Where(r => r.Record.ListMe && r.Tick.Checked && (PickedRealm(r) is null || PickedSide(r) is null))
+            .Where(r => (r.Record.ListMe || r.Record.CanLiftOff) && r.Tick.Checked && (PickedRealm(r) is null || PickedSide(r) is null))
             .Select(r => CharacterName.Display(r.Record.Name)).ToList();
         if (missing.Count > 0)
         {
@@ -293,7 +293,8 @@ public sealed class FirstRunWindow : ThemedForm
                 RealmPicked = PickedRealm(r) is not null,
                 Faction = PickedSide(r) ?? string.Empty,
                 Role = r.Role.SelectedIndex switch { 0 => "d", 2 => "c", _ => "r" },
-                Ticked = r.Record.ListMe && r.Tick.Checked
+                Ticked = (r.Record.ListMe || r.Record.CanLiftOff) && r.Tick.Checked,
+                OptOutLiftedAt = !r.Record.ListMe && r.Record.CanLiftOff && r.Tick.Checked ? DateTime.UtcNow : null
             });
         }
         _engine.SaveSettings();

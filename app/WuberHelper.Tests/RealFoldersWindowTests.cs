@@ -384,4 +384,59 @@ public sealed class RealFoldersWindowTests
             AssertEachOnce(setup.ShownRows, s.Characters, "Setup");
         });
     }
+
+    [Fact]
+    public void WuberThenSoulcab_OneCharacterStaysOneRow_AndTheWindowNamesWhatIsInstalled()
+    {
+        using var tree = new WtfTree();
+        string client = Path.Combine(tree.Root, "soulcab-game", "_forever_");
+        string saved = Path.Combine(client, "WTF", "Account", "ACC1", "SavedVariables");
+        Directory.CreateDirectory(saved);
+        void Install(string addon, string version)
+        {
+            string dir = Path.Combine(client, "Interface", "AddOns", addon);
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, addon + ".toc"), $"## Interface: 16001\n## Version: {version}\n");
+        }
+        void Save(string addon, DateTime at, bool listMe)
+        {
+            string path = Path.Combine(saved, addon + ".lua");
+            File.WriteAllText(path, $"{addon}DB = {{ [\"chars\"] = {{ [\"ivo brightwater\"] = {{ [\"ruleset\"] = \"EU-PvE\", [\"faction\"] = \"H\", [\"starter\"] = {(listMe ? "true" : "false")} }} }} }}\n");
+            File.SetLastWriteTimeUtc(path, at);
+        }
+        Install("Soulcab", "1.0.0");
+        Save("Soulcab", DateTime.UtcNow.AddHours(-2), listMe: true);
+        RunSta(() =>
+        {
+            using var helper = new Helper(tree, client);
+            using var setup = new FirstRunWindow(helper.Engine, () => { });
+            ShowOffScreen(setup);
+            Assert.Equal("Game folder found. Soulcab 1.0.0 found.", setup.GameLineText);
+            Assert.True(Assert.Single(setup.ShownRows).CanTick);
+
+            // Wuber is installed beside it while the Helper runs, and "List me" is turned off there.
+            Install("Wuber", "2.9.9");
+            Save("Wuber", DateTime.UtcNow.AddHours(-1), listMe: false);
+            using var again = new FirstRunWindow(helper.Engine, () => { });
+            ShowOffScreen(again);
+            Assert.Equal("Game folder found. Wuber 2.9.9 and Soulcab 1.0.0 found.", again.GameLineText);
+            Assert.Contains("\"List me\" is off in Wuber", again.GetCharacterCheckBox("ivo brightwater")!.Text);
+            Assert.False(Assert.Single(again.ShownRows).CanTick);
+
+            // Wuber is no longer used: its old file still keeps the character off, until the player ticks it here.
+            Save("Soulcab", DateTime.UtcNow.AddMinutes(-5), listMe: true);
+            helper.Settings.Paused = true;
+            helper.Settings.Characters.Add(new CharacterChoice { Name = "ivo brightwater", Realm = "EU-PvE", Faction = "H", Role = "r", Ticked = true, WasListed = true });
+            using var main = new MainWindow(helper.Engine, new NoStartup());
+            ShowOffScreen(main);
+            CheckBox box = main.GetCharacterCheckBox("ivo brightwater")!;
+            Assert.Equal("Turned off in Wuber. Tick to list again.", main.GetCharacterStatusText("ivo brightwater"));
+            Assert.True(box.Enabled);
+            Assert.False(box.Checked);
+            box.Checked = true;
+            Application.DoEvents();
+            Assert.NotNull(helper.Settings.Characters[0].OptOutLiftedAt);
+            Assert.Equal("On the list", main.GetCharacterStatusText("ivo brightwater"));
+        });
+    }
 }
