@@ -147,14 +147,14 @@ public sealed class WindowTests
             ShowOffScreen(form);
             Assert.False(form.updateRow.Visible);
 
-            form.ShowUpdate(new HelperRelease("9.0.0", "https://wuber.io/helper/"), () => dismissed++);
+            form.ShowUpdate(new HelperRelease("9.0.0", "https://soulcab.online/helper/"), () => dismissed++);
             Application.DoEvents();
             Assert.True(form.updateRow.Visible);
             Assert.Equal("Wuber Helper 9.0.0 is out:", form.updateLabel.Text);
             Assert.Equal("Get it", form.getUpdateButton.Text);
 
             form.getUpdateButton.PerformClick();
-            Assert.Equal(["https://wuber.io/helper/"], opened);
+            Assert.Equal(["https://soulcab.online/helper/"], opened);
 
             form.dismissUpdateButton.PerformClick();
             Application.DoEvents();
@@ -1506,14 +1506,14 @@ public sealed class WindowTests
 
             Control? tag = form.Controls.Find("statusTag_Mia Farwalker", true).SingleOrDefault();
             Assert.NotNull(tag);
-            Assert.Equal("Taken off on wuber.io. Tick to list again.", tag!.Text);
+            Assert.Equal("Taken off on soulcab.online. Tick to list again.", tag!.Text);
 
             form.GetCharacterCheckBox("Mia Farwalker")!.Checked = true;
             Application.DoEvents();
 
             Control? tagAfter = form.Controls.Find("statusTag_Mia Farwalker", true).SingleOrDefault();
             Assert.NotNull(tagAfter);
-            Assert.NotEqual("Taken off on wuber.io. Tick to list again.", tagAfter!.Text);
+            Assert.NotEqual("Taken off on soulcab.online. Tick to list again.", tagAfter!.Text);
         });
     }
 
@@ -1815,7 +1815,7 @@ public sealed class WindowTests
     {
         RunSta(() =>
         {
-            Assert.Equal("https://wuber.io/helper/", MainWindow.WebsiteUrl);
+            Assert.Equal("https://soulcab.online/", MainWindow.WebsiteUrl);
             FakeEngine engine = CreateFirstRunEngine();
             string? opened = null;
             using var form = new MainWindow(engine, new FakeStartupRegistry(), openUrl: u => opened = u);
@@ -1824,7 +1824,7 @@ public sealed class WindowTests
 
             form.websiteButton.PerformClick();
             Application.DoEvents();
-            Assert.Equal("https://wuber.io/helper/", opened);
+            Assert.Equal("https://soulcab.online/", opened);
         });
     }
 

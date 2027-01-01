@@ -128,7 +128,7 @@ public sealed class StorePackageTests
         Assert.True(File.Exists(path), $"Missing {path}");
         string text = File.ReadAllText(path);
 
-        Assert.Contains("https://wuber.io/privacy/helper/", text, StringComparison.Ordinal);
+        Assert.Contains("https://soulcab.online/remove-my-name/", text, StringComparison.Ordinal);
         Assert.Contains("15 minutes", text, StringComparison.Ordinal);
         Assert.Contains("within about a minute", text, StringComparison.Ordinal);
         Assert.Contains("30 days", text, StringComparison.Ordinal);

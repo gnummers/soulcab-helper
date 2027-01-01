@@ -19,10 +19,10 @@ public sealed record GameAddon(string Name, string ListMeSetting)
     public string SavedVariable => Name + "DB";
 
     /// <summary>
-    /// "Send feedback" goes to Wuber's maintainer. What a player writes about another addon is not for them, so it stays
-    /// in the saved file.
+    /// Whether the list service takes what the player typed in this addon's "Send feedback" box. Soulcab's service takes none
+    /// yet, and words about Wuber are not for it, so all of it stays in the saved file.
     /// </summary>
-    public bool SendsFeedback => this == Wuber;
+    public bool SendsFeedback => false;
 
     public string TocPath(string clientFolder) => Path.Combine(clientFolder, "Interface", "AddOns", Name, Name + ".toc");
 
@@ -69,6 +69,7 @@ public static class SavedCopies
             {
                 if (r.Snapshot is null) continue;
                 AccountSnapshot s = r.Snapshot with { FolderNumber = folderNumber };
+                if (s.Addon is not { SendsFeedback: true }) s = s with { Feedback = [] };
                 if (s.Addon == GameAddon.Soulcab && s.WrittenAtUtc is DateTime at && wuberAt is DateTime w && (at - w).Duration() <= SameLogout)
                 {
                     s = s with { WrittenAtUtc = at < w ? at : w.AddTicks(-1), Channels = [] };

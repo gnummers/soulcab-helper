@@ -6,7 +6,7 @@ namespace WuberHelper;
 public sealed class MainWindow : ThemedForm
 {
     internal const int HeaderLogoLogicalPx = 56;
-    internal const string WebsiteUrl = "https://wuber.io/helper/";
+    internal const string WebsiteUrl = "https://soulcab.online/";
     private readonly IHelperEngine _engine;
     private readonly IStartupRegistry _startup;
     private readonly Func<string, bool> _confirm;
@@ -114,7 +114,7 @@ public sealed class MainWindow : ThemedForm
         };
         forgetButton.Click += async (_, _) =>
         {
-            if (!_confirm("Take all your names off the Wuber list?")) return;
+            if (!_confirm("Take all your names off the Soulcab list?")) return;
             await _engine.ForgetAsync();
             RefreshView();
         };
@@ -152,7 +152,7 @@ public sealed class MainWindow : ThemedForm
         var meterLeft = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Margin = new Padding(0, 0, 18, 0), Anchor = AnchorStyles.Left };
         meterLeft.Controls.Add(WuberTheme.Eyebrow("THE LIST ON THIS PC"), 0, 0);
         meterLeft.Controls.Add(_listSummaryLabel, 0, 1);
-        meterLeft.Controls.Add(new Label { Text = "Restart the game once so it finds the Wuber list. After that, /reload is enough.", AutoSize = true, ForeColor = WuberTheme.Dim, Margin = new Padding(0) }, 0, 2);
+        meterLeft.Controls.Add(new Label { Text = "Restart the game once so it finds the Soulcab list. After that, /reload is enough.", AutoSize = true, ForeColor = WuberTheme.Dim, Margin = new Padding(0) }, 0, 2);
         _portal.Anchor = AnchorStyles.None;
         var meterGrid = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 2, Margin = new Padding(0) };
         meterGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -708,7 +708,7 @@ public sealed class MainWindow : ThemedForm
         if (!listMe) return off?.OffText ?? _engine.GameInfo.ListMeOffText;
         if (!picked || !ListRules.IsValidRealmType(c.Realm) || !ListRules.IsValidFaction(c.Faction)) return "Pick realm type and side";
         if (c.WasListed) return "On the list";
-        if (c.TakenOffOnSite && !c.Ticked) return "Taken off on wuber.io. Tick to list again.";
+        if (c.TakenOffOnSite && !c.Ticked) return "Taken off on soulcab.online. Tick to list again.";
         return "Not on the list";
     }
 

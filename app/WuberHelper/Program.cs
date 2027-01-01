@@ -113,7 +113,7 @@ internal static class Program
         try
         {
             string path = string.IsNullOrWhiteSpace(logPath)
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WuberHelper", "error.log")
+                ? Path.Combine(HelperSettings.DataFolder, "error.log")
                 : logPath;
             string line = $"[{DateTimeOffset.UtcNow:yyyy-MM-ddTHH:mm:ssZ}] [{source}] {RedactErrorText(ex.ToString())}{Environment.NewLine}";
             lock (ErrorLogGate)

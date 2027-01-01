@@ -51,7 +51,7 @@ public sealed class ListClient : IDisposable
             if (!root.TryGetProperty("latest", out JsonElement lEl) || lEl.ValueKind != JsonValueKind.String) return null;
             if (!root.TryGetProperty("url", out JsonElement uEl) || uEl.ValueKind != JsonValueKind.String) return null;
             string latest = lEl.GetString()!, url = uEl.GetString()!;
-            return Regex.IsMatch(latest, @"\A[0-9]{1,3}(\.[0-9]{1,3}){2}\z") && HelperSettings.IsAllowedWuberUrl(url) ? new HelperRelease(latest, url) : null;
+            return Regex.IsMatch(latest, @"\A[0-9]{1,3}(\.[0-9]{1,3}){2}\z") && HelperSettings.IsAllowedSiteUrl(url) ? new HelperRelease(latest, url) : null;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { return null; }
     }

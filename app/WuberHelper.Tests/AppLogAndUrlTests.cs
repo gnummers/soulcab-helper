@@ -47,12 +47,12 @@ public sealed class AppLogAndUrlTests
     }
 
     [Theory]
-    [InlineData("https://wuber.io/helper/", true, "https://wuber.io/helper/")]
-    [InlineData("https://helper.wuber.io/download", true, "https://helper.wuber.io/download")]
-    [InlineData("http://wuber.io/helper/", false, "")]
+    [InlineData("https://soulcab.online/helper/", true, "https://soulcab.online/helper/")]
+    [InlineData("https://helper.soulcab.online/download", true, "https://helper.soulcab.online/download")]
+    [InlineData("http://soulcab.online/helper/", false, "")]
     [InlineData("https://example.com/helper/", false, "")]
-    [InlineData("https://wuber.io:8443/helper/", false, "")]
-    [InlineData("https://wuber.io/helper/\n", false, "")]
+    [InlineData("https://soulcab.online:8443/helper/", false, "")]
+    [InlineData("https://soulcab.online/helper/\n", false, "")]
     public void TrayApp_TryResolveAllowedUrl_ValidatesAndCanonicalizes(string input, bool expectedOk, string expectedCanonical)
     {
         bool ok = TrayApp.TryResolveAllowedUrl(input, out string canonical);
@@ -63,7 +63,7 @@ public sealed class AppLogAndUrlTests
     [Fact]
     public void TrayApp_TryResolveAllowedUrl_RejectsUserInfo()
     {
-        string withUserInfo = "https://" + "acct:pw" + "@" + "wuber.io/helper/";
+        string withUserInfo = "https://" + "acct:pw" + "@" + "soulcab.online/helper/";
         Assert.False(TrayApp.TryResolveAllowedUrl(withUserInfo, out string canonical));
         Assert.Equal(string.Empty, canonical);
     }

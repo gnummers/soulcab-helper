@@ -45,7 +45,7 @@ public sealed class FirstRunWindow : ThemedForm
         ForeColor = WuberTheme.Dim,
         Margin = new Padding(0, 8, 0, 0)
     };
-    public Button joinButton { get; } = new() { Name = "joinButton", Text = "Join the Wuber list", Margin = new Padding(0, 4, 0, 0) };
+    public Button joinButton { get; } = new() { Name = "joinButton", Text = "Join the Soulcab list", Margin = new Padding(0, 4, 0, 0) };
 
     public FirstRunWindow(IHelperEngine engine, Action? onJoined = null, Func<ClickerConfirmDialog, bool>? showClickerConfirm = null)
     {
@@ -61,7 +61,7 @@ public sealed class FirstRunWindow : ThemedForm
         var heroLeft = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Margin = new Padding(0, 2, 18, 0) };
         heroLeft.Controls.AddRange([
             WuberTheme.Eyebrow("First-run setup"),
-            new Label { Text = "Join the Wuber list", AutoSize = true, Font = WuberTheme.HeadingFont, ForeColor = WuberTheme.Text },
+            new Label { Text = "Join the Soulcab list", AutoSize = true, Font = WuberTheme.HeadingFont, ForeColor = WuberTheme.Text },
             _gameLabel, _browseButton
         ]);
         var heroGrid = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 2, Margin = new Padding(0) };

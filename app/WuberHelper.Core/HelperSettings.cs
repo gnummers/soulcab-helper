@@ -137,8 +137,8 @@ public sealed class CharacterChoice
 
 public sealed record ServiceEndpoints([property: JsonPropertyName("v")] int V, [property: JsonPropertyName("service")] string Service, [property: JsonPropertyName("lists")] string Lists)
 {
-    public const string RemoteSettingsUrl = "https://wuber.io/assets/helper/settings.json";
-    public static readonly ServiceEndpoints BuiltIn = new(1, "https://helper.wuber.io", "https://helper.wuber.io/v1/list/");
+    public const string RemoteSettingsUrl = "https://soulcab.online/assets/helper/settings.json";
+    public static readonly ServiceEndpoints BuiltIn = new(1, "https://helper.soulcab.online", "https://helper.soulcab.online/v1/list/");
 }
 
 public sealed class HelperSettings
@@ -157,7 +157,12 @@ public sealed class HelperSettings
     public List<string> SentFeedback { get; set; } = new();
     [JsonIgnore]
     public bool HasPendingRemovals => PendingForget || Characters.Any(c => c.PendingOff || c.PendingOwnerOff || c.PreviousFaction is not null || (!c.Ticked && (c.WasListed || c.SentUnconfirmed)));
-    public static string DefaultPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WuberHelper", "settings.json");
+    /// <summary>
+    /// Where the settings and logs are kept. Not the original Helper's "WuberHelper" folder: its ticks and install number were
+    /// given to another list service, so a player chooses again what goes on this one.
+    /// </summary>
+    public static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SoulcabHelper");
+    public static string DefaultPath => Path.Combine(DataFolder, "settings.json");
 
     public static HelperSettings Load(string? path = null)
     {
@@ -282,19 +287,20 @@ public sealed class HelperSettings
             string? body = await ReadBodyAsync(res.Content, MaxApiResponseBytes, ct);
             if (body is null) return ServiceEndpoints.BuiltIn;
             ServiceEndpoints? p = JsonSerializer.Deserialize<ServiceEndpoints>(body);
-            if (p is { V: 1 } && IsAllowedWuberUrl(p.Service) && IsAllowedWuberUrl(p.Lists)) return p;
+            if (p is { V: 1 } && IsAllowedSiteUrl(p.Service) && IsAllowedSiteUrl(p.Lists)) return p;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { }
         finally { if (owns) client.Dispose(); }
         return ServiceEndpoints.BuiltIn;
     }
 
-    public static bool IsAllowedWuberUrl(string? url) =>
+    /// <summary>Soulcab's own site only, so no settings file or answer can send the Helper to another service.</summary>
+    public static bool IsAllowedSiteUrl(string? url) =>
         !string.IsNullOrEmpty(url) &&
         !url.Any(char.IsControl) &&
         Uri.TryCreate(url, UriKind.Absolute, out Uri? u) &&
         u.Scheme == Uri.UriSchemeHttps &&
         u.IsDefaultPort &&
         string.IsNullOrEmpty(u.UserInfo) &&
-        (u.Host.Equals("wuber.io", StringComparison.OrdinalIgnoreCase) || u.Host.EndsWith(".wuber.io", StringComparison.OrdinalIgnoreCase));
+        (u.Host.Equals("soulcab.online", StringComparison.OrdinalIgnoreCase) || u.Host.EndsWith(".soulcab.online", StringComparison.OrdinalIgnoreCase));
 }

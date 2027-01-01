@@ -41,7 +41,7 @@ public static class SavedFileReader
             return SavedFileReadResult.Fail(ex.Message);
         }
 
-        return SavedFileReadResult.Ok(BuildSnapshot(db, addon) with { WrittenAtUtc = WrittenAt(filePath), Addon = addon });
+        return SavedFileReadResult.Ok(BuildSnapshot(db) with { WrittenAtUtc = WrittenAt(filePath), Addon = addon });
     }
 
     private static DateTime? WrittenAt(string filePath)
@@ -50,7 +50,7 @@ public static class SavedFileReader
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static AccountSnapshot BuildSnapshot(Dictionary<string, object?>? db, GameAddon? addon)
+    private static AccountSnapshot BuildSnapshot(Dictionary<string, object?>? db)
     {
         if (db is null)
         {
@@ -132,7 +132,7 @@ public static class SavedFileReader
         }
 
         List<FeedbackMessage> feedback = new();
-        if (addon is { SendsFeedback: true } && db.TryGetValue("feedback", out object? fbObj) && fbObj is Dictionary<string, object?> fbDict)
+        if (db.TryGetValue("feedback", out object? fbObj) && fbObj is Dictionary<string, object?> fbDict)
         {
             foreach (object? val in fbDict.Values)
             {

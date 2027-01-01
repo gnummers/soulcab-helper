@@ -7,13 +7,13 @@ The Wuber Helper is a small open-source Windows tray app for the Wuber World of 
 1. Download the zip from the release page.
 2. Unzip it anywhere and run `WuberHelper.exe`. When Windows warns, choose **More info**, then **Run anyway**.
    We are in the process of getting a certificate, so soon the app will not need this step.
-3. It finds your game folder. Tick your characters and press **Join the Wuber list**.
+3. It finds your game folder. Tick your characters and press **Join the Soulcab list**.
 
 ## What it reads, and what never leaves your PC
 
-The Helper reads `WTF/Account/<account>/SavedVariables/Wuber.lua`, and `Soulcab.lua` beside it, as plain text (never executed) and picks out only your character entries, sightings of drivers already on the list, and any feedback you typed in Wuber.
+The Helper reads `WTF/Account/<account>/SavedVariables/Wuber.lua`, and `Soulcab.lua` beside it, as plain text (never executed) and picks out only your character entries, and sightings of drivers already on the list.
 
-It never sends your account folder name, file paths, gold, rides, notes, blocks, favourites, chat, or anything from any other addon.
+It never sends your account folder name, file paths, gold, rides, notes, blocks, favourites, chat, feedback you typed in the game, or anything from any other addon.
 
 ## What it sends
 
@@ -21,14 +21,19 @@ It never sends your account folder name, file paths, gold, rides, notes, blocks,
 2. **Your unticked characters:** character name, realm type, and faction, only so the list can take them off.
 3. **Drivers your Wuber heard who are already on the list:** character name, realm type, faction, when they were heard open, and place.
 4. **A random install number** created once on your PC, used to tell installs apart, enforce daily limits, and remove everything your install added.
-5. **Feedback you send from inside the game:** only when you press **Send** in Wuber's **Send feedback** box. It carries your words, your Wuber version, when you wrote it, a message number and your install number. It goes after you log out or `/reload`, and is posted to a private Discord channel that only the maintainer reads. Feedback typed in Soulcab is not sent: it stays on your PC. Nothing is sent while the Helper is paused.
-6. **Which Wuber chat channels worked**, for the realm type and faction of your listed characters. The Helper also shares which Wuber chat channels were working for your realm type and faction, so other players join the right one. It sends channel names only, never your characters or chats.
-7. **Which realm type each game server is:** for your saved characters that have a realm type, the game's server number and that realm type. Never the character's name. Once three or more installs agree, the server number and realm type go into a public table that helps Wuber 2.9.0 and later tell your realm type by itself.
+5. **Which Wuber chat channels worked**, for the realm type and faction of your listed characters. The Helper also shares which Wuber chat channels were working for your realm type and faction, so other players join the right one. It sends channel names only, never your characters or chats.
+6. **Which realm type each game server is:** for your saved characters that have a realm type, the game's server number and that realm type. Never the character's name. Once three or more installs agree, the server number and realm type go into a public table that helps Wuber 2.9.0 and later tell your realm type by itself.
 
 ## What anyone can see vs what the service keeps privately
 
 - **Public (anyone can read the list files):** character name, role, when last heard open, and place, per realm type and faction. For each realm type and faction also the name of the Wuber chat channel that works and the names of those that do not. A table of game server numbers and their realm types, made from what three or more installs agree on.
-- **Kept privately by the service:** the day each name was last confirmed, your install number scrambled with a salted hash (never the raw number itself), removals, and daily send counts per scrambled install number. Which channel names each install last reported, for 7 days. Which realm type each install last gave for each server number, for 60 days. No network addresses are stored in the database or logs.
+- **Kept privately by the service:** the day each name was last confirmed, your install number scrambled with a salted hash (never the raw number itself), removals, and daily send counts per scrambled install number. Which channel names each install last reported, for 7 days. Which realm type each install last gave for each server number, for 60 days. Network addresses only scrambled the same way, to limit how often one can send; they are deleted after the day ends.
+
+## Soulcab's list and Wuber's list
+
+This Helper uses Soulcab's own list at `helper.soulcab.online`. It is a different list from the one the original Wuber Helper uses, with a different maintainer, and the two share no names. So you choose again which characters to list. Names you put on Wuber's list stay there until you take them off with the original Helper or on [Wuber's website](https://wuber.io/privacy/helper/), or until no Helper has confirmed them for 30 days.
+
+Only one of the two Helpers runs at a time. Quit the original one before you start this one, and tick **Start with Windows** again here if you want that.
 
 ## How long a change takes
 
@@ -36,15 +41,14 @@ It never sends your account folder name, file paths, gold, rides, notes, blocks,
 - If a quick update is ever missed, the list is rebuilt anyway within **15 minutes**.
 - Copies already packaged inside addon downloads stay until the next addon release.
 - Any character not confirmed by a Helper for **30 days** is removed automatically.
-- A character marked **"Taken off on wuber.io"** stays off until you tick it again in your own Helper.
+- A character marked **"Taken off on soulcab.online"** stays off until you tick it again in your own Helper.
 
-## How to leave (five ways)
+## How to leave (four ways)
 
 1. Untick the character in the Helper, or press **Take all my names off**.
 2. Turn off **List me** in Wuber, or **Let others pass on my name** in Soulcab, inside the game. Off in either one is enough.
-3. Use **Take me off** at [wuber.io/privacy/helper/](https://wuber.io/privacy/helper/).
+3. Use **Take me off** at [soulcab.online/remove-my-name](https://soulcab.online/remove-my-name/).
 4. Uninstall the Helper or stop using it (names not confirmed for 30 days are removed automatically).
-5. Ask on [Discord](https://discord.gg/FH6d3977nS).
 
 ## Windows will warn: the file is not signed yet. Check it first:
 
@@ -54,4 +58,4 @@ The app is not code-signed yet (we are getting a certificate; see [CODE_SIGNING.
 Get-FileHash WuberHelper-<version>.zip -Algorithm SHA256
 ```
 
-Source code: [github.com/WuberAddon/wuber-helper](https://github.com/WuberAddon/wuber-helper)
+Source code: [github.com/gnummers/wuber-helper](https://github.com/gnummers/wuber-helper)
