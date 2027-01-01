@@ -24,8 +24,8 @@ How a Helper release is made (the steps 1.1.4 and 1.1.5 followed), with the webs
 
    It opens the real main window off screen with made-up sample characters only (it never reads the game folder, the
    settings or the send log), draws it at 100% scale, saves the PNG and exits. Convert it to WebP, 960 px wide with the same
-   aspect, and open a pull request on the Soulcab repository (gnummers/wuber) replacing `site/assets/img/helper-window.webp` (and the picture's
-   `width`/`height` in `site/pages/helper.html` when they change). Look at the picture before the PR: sample names only,
+   aspect, and open a pull request on the Soulcab repository (gnummers/wuber) replacing `soulcab-site/assets/img/soulcab-helper.webp` (and the picture's
+   `width`/`height` in `soulcab-site/pages/helper.html` when they change). Look at the picture before the PR: sample names only,
    nothing cut off. `ci.ps1 release` also renders the picture, as `release-out/helper-window.png`.
 7. **Release PR and draft release.** Open the release PR (not merged until the maintainer says the release goes out). The draft
    GitHub release is the one that `-Draft` made in step 5, with the zip and its `.sha256`; make no second one. The MSIX package is only

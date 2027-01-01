@@ -101,7 +101,7 @@ public sealed class BuildAndDocsTests
         string joined = string.Join("\n", lines);
         Assert.Contains("https://soulcab.online/", joined, StringComparison.Ordinal);
         Assert.Contains("GPL-3.0", joined, StringComparison.Ordinal);
-        Assert.Contains("https://github.com/gnummers/wuber-helper", joined, StringComparison.Ordinal);
+        Assert.Contains("https://github.com/gnummers/soulcab-helper", joined, StringComparison.Ordinal);
     }
 
     [Fact]

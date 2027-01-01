@@ -89,7 +89,7 @@ public sealed class ScreenshotModeTests
         string root = FindRepoRoot();
         string steps = File.ReadAllText(Path.Combine(root, "RELEASE.md"));
         Assert.Contains("--screenshot", steps, StringComparison.Ordinal);
-        Assert.Contains("site/assets/img/helper-window.webp", steps, StringComparison.Ordinal);
+        Assert.Contains("soulcab-site/assets/img/soulcab-helper.webp", steps, StringComparison.Ordinal);
         string script = File.ReadAllText(Path.Combine(root, "ci.ps1"));
         Assert.Contains("'--screenshot'", script, StringComparison.Ordinal);
     }

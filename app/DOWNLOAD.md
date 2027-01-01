@@ -58,4 +58,4 @@ The app is not code-signed (see [CODE_SIGNING.md](../CODE_SIGNING.md)), so Windo
 Get-FileHash SoulcabHelper-<version>.zip -Algorithm SHA256
 ```
 
-Source code: [github.com/gnummers/wuber-helper](https://github.com/gnummers/wuber-helper). The Soulcab Helper is made from the [Wuber Helper](https://github.com/WuberAddon/wuber-helper) by the Wuber authors, under the same GPL-3.0 licence.
+Source code: [github.com/gnummers/soulcab-helper](https://github.com/gnummers/soulcab-helper). The Soulcab Helper is made from the [Wuber Helper](https://github.com/WuberAddon/wuber-helper) by the Wuber authors, under the same GPL-3.0 licence.

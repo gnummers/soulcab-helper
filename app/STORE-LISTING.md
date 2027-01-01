@@ -41,4 +41,4 @@ Only six things are sent:
 ## Links
 - **Privacy policy URL:** https://soulcab.online/remove-my-name/
 - **Website:** https://soulcab.online/
-- **Source code:** https://github.com/gnummers/wuber-helper
+- **Source code:** https://github.com/gnummers/soulcab-helper
