@@ -1,6 +1,5 @@
 import {
   ADDR_REFRESH_RESERVE,
-  ALLOWED_TAKEOFF_ORIGIN,
   DAILY_REFRESH_RESERVE,
   MAX_BODY_BYTES,
   MAX_CHARS_PER_INSTALL,
@@ -28,6 +27,7 @@ import {
   checkRealm,
   checkSeenEntry,
   nameKey,
+  siteOrigin,
   utcDay,
 } from "./check.js";
 import { MAX_CHANNEL_ENTRIES, checkChannelEntry } from "./channels.js";
@@ -90,9 +90,9 @@ async function forwardFeedback(fetcher, webhook, { ver, text }) {
   return false;
 }
 
-function takeoffCorsHeaders() {
+function takeoffCorsHeaders(origin) {
   return {
-    "access-control-allow-origin": ALLOWED_TAKEOFF_ORIGIN,
+    "access-control-allow-origin": origin,
     "access-control-allow-methods": "POST, OPTIONS",
     "access-control-allow-headers": "content-type",
     vary: "Origin",
@@ -220,6 +220,7 @@ export function createHandler({
   onListsChanged = null,
 }) {
   const salt = typeof env.INSTALL_SALT === "string" && env.INSTALL_SALT.length >= 16 ? env.INSTALL_SALT : null;
+  const allowedOrigin = siteOrigin(env);
 
   // The write has already succeeded: a failed rebuild is left to the cron.
   async function listsChanged(ctx) {
@@ -238,10 +239,10 @@ export function createHandler({
     const nowSec = now();
 
     if (path === "/v1/takeoff" && method === "OPTIONS") {
-      if (request.headers.get("origin") !== ALLOWED_TAKEOFF_ORIGIN) {
+      if (request.headers.get("origin") !== allowedOrigin) {
         return jsonResponse(403, { ok: false, why: "bad_origin" });
       }
-      return new Response(null, { status: 204, headers: takeoffCorsHeaders() });
+      return new Response(null, { status: 204, headers: takeoffCorsHeaders(allowedOrigin) });
     }
 
     if (path === "/v1/helper/latest" && method === "GET") {
@@ -256,7 +257,7 @@ export function createHandler({
     }
 
     if (path === "/v1/takeoff") {
-      if (request.headers.get("origin") !== ALLOWED_TAKEOFF_ORIGIN) {
+      if (request.headers.get("origin") !== allowedOrigin) {
         return jsonResponse(403, { ok: false, why: "bad_origin" });
       }
       const ct = (request.headers.get("content-type") || "").toLowerCase();
@@ -267,7 +268,7 @@ export function createHandler({
       if (secFetchSite !== "same-site") {
         return jsonResponse(403, { ok: false, why: "bad_fetch_site" });
       }
-      const cors = takeoffCorsHeaders();
+      const cors = takeoffCorsHeaders(allowedOrigin);
       if (!salt) return jsonResponse(503, { ok: false, why: "not_configured" }, cors);
       const addrHash = await sha256Hex(salt, normalizeAddressKey(request.headers.get("cf-connecting-ip")));
       if (env.TAKEOFF_LIMITER?.limit) {
