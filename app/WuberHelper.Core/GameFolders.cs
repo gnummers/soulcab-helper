@@ -12,6 +12,22 @@ public sealed record GameInstallInfo(
     IReadOnlyList<string> SavedFiles,
     string? Error)
 {
+    /// <summary>The addons found beside each other in the game folder.</summary>
+    public IReadOnlyList<InstalledAddon> Addons { get; init; } = Array.Empty<InstalledAddon>();
+
+    /// <summary>What was found, as the windows say it: each addon's name and version, joined with "and".</summary>
+    public string AddonsText => Addons.Count == 0
+        ? $"Wuber {WuberVersion}".TrimEnd()
+        : string.Join(" and ", Addons.Select(a => $"{a.Addon.Name} {a.Version}".TrimEnd()));
+
+    /// <summary>Where the player finds "List me": the addon's name, or "the game" when there are two.</summary>
+    public string ListMePlace => Addons.Count switch { 0 => GameAddon.Wuber.Name, 1 => Addons[0].Addon.Name, _ => "the game" };
+
+    /// <summary>How many account folders have a saved file; one folder can hold Wuber's and Soulcab's.</summary>
+    public int AccountFolderCount => SavedFiles
+        .Select(f => Path.GetDirectoryName(f) is { Length: > 0 } dir ? dir : f)
+        .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+
     public static GameInstallInfo NotFound(string message) =>
         new(false, null, null, null, Array.Empty<string>(), message);
 }
@@ -33,16 +49,35 @@ public static class GameFolders
 
             foreach (string client in CandidateClientFolders(root))
             {
-                string tocPath = Path.Combine(client, "Interface", "AddOns", "Wuber", "Wuber.toc");
-                if (!File.Exists(tocPath)) continue;
+                (IReadOnlyList<InstalledAddon> addons, int? iface) = AddonsIn(client);
+                if (addons.Count == 0) continue;
 
-                (string? version, int? iface) = ReadToc(tocPath);
+                string? wuberVersion = addons.FirstOrDefault(a => a.Addon == GameAddon.Wuber)?.Version;
                 IReadOnlyList<string> savedFiles = SavedFilesIn(client, fileIdentity);
-                return new GameInstallInfo(true, Path.TrimEndingDirectorySeparator(Path.GetFullPath(client)), version, iface, savedFiles, null);
+                return new GameInstallInfo(true, Path.TrimEndingDirectorySeparator(Path.GetFullPath(client)), wuberVersion, iface, savedFiles, null)
+                {
+                    Addons = addons
+                };
             }
         }
 
-        return GameInstallInfo.NotFound("Could not find World of Warcraft with Wuber installed.");
+        return GameInstallInfo.NotFound("Could not find World of Warcraft with Wuber or Soulcab installed.");
+    }
+
+    /// <summary>Which of the addons are in a game client folder, and the newest game version any of them is made for.</summary>
+    public static (IReadOnlyList<InstalledAddon> Addons, int? InterfaceVersion) AddonsIn(string clientFolder)
+    {
+        List<InstalledAddon> addons = new();
+        int? newest = null;
+        foreach (GameAddon addon in GameAddon.All)
+        {
+            string tocPath = addon.TocPath(clientFolder);
+            if (!File.Exists(tocPath)) continue;
+            (string? version, int? iface) = ReadToc(tocPath);
+            addons.Add(new InstalledAddon(addon, version));
+            if (iface is int made && !(newest >= made)) newest = made;
+        }
+        return (addons, newest);
     }
 
     private static IEnumerable<string> CandidateRoots(
@@ -152,7 +187,7 @@ public static class GameFolders
     }
 
     /// <summary>
-    /// Wuber's saved file in every account folder of a game client folder, each physical file once. Saved files
+    /// The saved files of Wuber and Soulcab in every account folder of a game client folder, each physical file once. Saved files
     /// and whole account folders appear while the Helper runs (a first login, a second subscription), so this is
     /// asked again whenever the files are about to be read.
     /// </summary>
@@ -169,8 +204,11 @@ public static class GameFolders
         List<string> files = new();
         foreach (string acc in accounts)
         {
-            string lua = Path.Combine(acc, "SavedVariables", "Wuber.lua");
-            if (File.Exists(lua)) files.Add(Path.GetFullPath(lua));
+            foreach (GameAddon addon in GameAddon.All)
+            {
+                string lua = Path.Combine(acc, "SavedVariables", addon.SavedFileName);
+                if (File.Exists(lua)) files.Add(Path.GetFullPath(lua));
+            }
         }
         return OneEntryPerFile(files, fileIdentity);
     }

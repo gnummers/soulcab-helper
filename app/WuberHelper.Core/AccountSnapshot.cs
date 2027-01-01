@@ -48,6 +48,10 @@ public sealed record AccountSnapshot(
     public IReadOnlyList<FeedbackMessage> Feedback { get; init; } = Feedback ?? Array.Empty<FeedbackMessage>();
     /// <summary>When the saved file this was read from was last written (UTC); null when not known.</summary>
     public DateTime? WrittenAtUtc { get; init; }
+    /// <summary>The addon that saved the file; null when not known.</summary>
+    public GameAddon? Addon { get; init; }
+    /// <summary>Snapshots with the same number come from one account folder (a count, never its name); null when not known.</summary>
+    public int? FolderNumber { get; init; }
     public IReadOnlyList<ChannelWorld> Channels { get; init; } = Array.Empty<ChannelWorld>();
     public const string UnknownRealmType = "unknown";
 }

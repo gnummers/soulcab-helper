@@ -128,11 +128,11 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
         IReadOnlyList<string> files = GameInfo.SavedFiles;
         _savedFiles.KeepOnly(files);
         // Unchanged files are not parsed again: the window and the sends ask for them often, and they can be large.
-        return files.Select(_savedFiles.Read).Where(r => r.Success && r.Snapshot is not null).Select(r => r.Snapshot!).ToList();
+        return SavedCopies.Arrange(files.Select(f => (Path: f, _savedFiles.Read(f).Snapshot)).Where(r => r.Snapshot is not null).Select(r => (r.Path, r.Snapshot!)));
     }
 
     /// <summary>
-    /// The Helper starts with Windows and runs for days, and the game folder changes under it: Wuber is installed
+    /// The Helper starts with Windows and runs for days, and the game folder changes under it: Wuber or Soulcab is installed
     /// after the Helper, the first saved file is written at the first logout, a second account is played for the
     /// first time. So the folder is looked at again each time the saved files are read, not only at start.
     /// </summary>
@@ -151,7 +151,10 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
             {
                 IReadOnlyList<string> files = GameFolders.SavedFilesIn(GameInfo.ClientFolder);
                 if (files.SequenceEqual(GameInfo.SavedFiles, StringComparer.OrdinalIgnoreCase)) return;
+                (IReadOnlyList<InstalledAddon> addons, int? iface) = GameFolders.AddonsIn(GameInfo.ClientFolder);
                 GameInfo = GameInfo with { SavedFiles = files };
+                // A first saved file often means a newly installed addon. None at all: an addon updater is at work just now.
+                if (addons.Count > 0) GameInfo = GameInfo with { Addons = addons, InterfaceVersion = iface ?? GameInfo.InterfaceVersion };
             }
             // The files being watched are no longer the files there are.
             if (_watcher is not null || Settings.Characters.Count > 0) AttachWatcher();

@@ -7,6 +7,7 @@ namespace WuberHelper.Core;
 /// Which of Wuber's own chat channel names work, per world (realm type and side). Names and states only.
 /// Wuber saves them in Wuber.lua as
 /// WuberDB.chanCycle.worlds["EU-PvE|H"] = { live = "WuberNet", liveAt = time, dead = { ["wuberrideh"] = time } };
+/// (Soulcab uses the same channels and saves them the same way in Soulcab.lua, under SoulcabDB);
 /// a Wuber that has not saved that yet simply gives nothing.
 /// </summary>
 public static partial class ChannelNames

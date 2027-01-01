@@ -4,7 +4,8 @@ public sealed class SavedFileWatcher : IDisposable
 {
     private readonly object _gate = new();
     private readonly HashSet<string> _watchedPaths;
-    private readonly Dictionary<string, Timer> _timers = new(StringComparer.OrdinalIgnoreCase);
+    // One per folder: the game saves Wuber's and Soulcab's files at the same logout, and that is one change, not two.
+    private readonly Dictionary<string, (Timer Timer, string LastPath)> _timers = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<FileSystemWatcher> _watchers = new();
     private readonly int _settleMs;
     private bool _disposed;
@@ -80,23 +81,27 @@ public sealed class SavedFileWatcher : IDisposable
         {
             if (_disposed || !_watchedPaths.Contains(fullPath)) return;
 
-            if (_timers.TryGetValue(fullPath, out Timer? timer))
+            string folder = Path.GetDirectoryName(fullPath) ?? fullPath;
+            if (_timers.TryGetValue(folder, out var waiting))
             {
-                timer.Change(_settleMs, Timeout.Infinite);
+                _timers[folder] = (waiting.Timer, fullPath);
+                waiting.Timer.Change(_settleMs, Timeout.Infinite);
             }
             else
             {
-                _timers[fullPath] = new Timer(OnTimerFired, fullPath, _settleMs, Timeout.Infinite);
+                _timers[folder] = (new Timer(OnTimerFired, folder, _settleMs, Timeout.Infinite), fullPath);
             }
         }
     }
 
     private void OnTimerFired(object? state)
     {
-        if (state is not string fullPath) return;
+        if (state is not string folder) return;
+        string fullPath;
         lock (_gate)
         {
-            if (_disposed) return;
+            if (_disposed || !_timers.TryGetValue(folder, out var waiting)) return;
+            fullPath = waiting.LastPath;
         }
         FileChanged?.Invoke(fullPath);
     }
@@ -113,7 +118,7 @@ public sealed class SavedFileWatcher : IDisposable
                 fsw.Dispose();
             }
             _watchers.Clear();
-            foreach (Timer t in _timers.Values)
+            foreach ((Timer t, _) in _timers.Values)
             {
                 t.Dispose();
             }

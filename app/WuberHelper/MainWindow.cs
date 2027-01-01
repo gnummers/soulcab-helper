@@ -283,7 +283,7 @@ public sealed class MainWindow : ThemedForm
         // The saved files are read once per redraw (they can be large), and before the game line: reading looks at the game folder again.
         IReadOnlyList<CharacterRecord> fileChars = CharacterMerge.Merge(_engine.ReadSnapshots());
         GameInstallInfo g = _engine.GameInfo;
-        _gameLabel.Text = g.Found ? $"Game folder found. Wuber {g.WuberVersion ?? ""} found.".Replace("  ", " ") : "Game folder not found.";
+        _gameLabel.Text = g.Found ? $"Game folder found. {g.AddonsText} found." : "Game folder not found.";
 
         // What the saved files now say about a character the player has not placed yet (realm type, side) is filled in.
         if (_engine.Settings.FillFromFiles(fileChars)) _engine.SaveSettings();
@@ -693,7 +693,7 @@ public sealed class MainWindow : ThemedForm
             return ListOpensSoon;
         bool waitingToSend = _engine.Settings.PendingForget || c.PendingOff || c.PendingOwnerOff || c.PreviousFaction is not null || (!c.Ticked && (c.WasListed || c.SentUnconfirmed)) || (c.Ticked && listMe && !c.WasListed);
         if (waitingToSend) return "Waiting to send";
-        if (!listMe) return "\"List me\" is off in Wuber";
+        if (!listMe) return $"\"List me\" is off in {_engine.GameInfo.ListMePlace}";
         if (!picked || !ListRules.IsValidRealmType(c.Realm) || !ListRules.IsValidFaction(c.Faction)) return "Pick realm type and side";
         if (c.WasListed) return "On the list";
         if (c.TakenOffOnSite && !c.Ticked) return "Taken off on wuber.io. Tick to list again.";

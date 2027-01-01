@@ -29,18 +29,19 @@ public static class SavedFileReader
             return SavedFileReadResult.Fail(ex.Message);
         }
 
-        Dictionary<string, object?>? wuberDb;
+        GameAddon? addon;
+        Dictionary<string, object?>? db;
         try
         {
             LuaParser parser = new(bytes);
-            wuberDb = parser.ParseWuberDb();
+            (addon, db) = parser.ParseAddonDb();
         }
         catch (LuaParseException ex)
         {
             return SavedFileReadResult.Fail(ex.Message);
         }
 
-        return SavedFileReadResult.Ok(BuildSnapshot(wuberDb) with { WrittenAtUtc = WrittenAt(filePath) });
+        return SavedFileReadResult.Ok(BuildSnapshot(db, addon) with { WrittenAtUtc = WrittenAt(filePath), Addon = addon });
     }
 
     private static DateTime? WrittenAt(string filePath)
@@ -49,7 +50,7 @@ public static class SavedFileReader
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static AccountSnapshot BuildSnapshot(Dictionary<string, object?>? db)
+    private static AccountSnapshot BuildSnapshot(Dictionary<string, object?>? db, GameAddon? addon)
     {
         if (db is null)
         {
@@ -131,7 +132,7 @@ public static class SavedFileReader
         }
 
         List<FeedbackMessage> feedback = new();
-        if (db.TryGetValue("feedback", out object? fbObj) && fbObj is Dictionary<string, object?> fbDict)
+        if (addon is { SendsFeedback: true } && db.TryGetValue("feedback", out object? fbObj) && fbObj is Dictionary<string, object?> fbDict)
         {
             foreach (object? val in fbDict.Values)
             {
@@ -189,9 +190,11 @@ public static class SavedFileReader
         // An editor may have saved the file with a byte order mark in front: the game reads past it, and so does this.
         private int _i = src.Length >= 3 && src[0] == 0xEF && src[1] == 0xBB && src[2] == 0xBF ? 3 : 0;
 
-        public Dictionary<string, object?>? ParseWuberDb()
+        /// <summary>The saved table of whichever addon the file belongs to; (null, null) when it holds neither.</summary>
+        public (GameAddon? Addon, Dictionary<string, object?>? Db) ParseAddonDb()
         {
-            Dictionary<string, object?>? wuberDb = null;
+            GameAddon? addon = null;
+            Dictionary<string, object?>? db = null;
             while (true)
             {
                 Skip();
@@ -200,13 +203,14 @@ public static class SavedFileReader
                 Skip();
                 if (Peek() != (byte)'=') Fail($"expected '=' after {name}");
                 _i++;
-                bool keep = name == "WuberDB";
-                object? val = ReadValue(0, keep, isWuberDbRoot: keep);
-                if (keep) wuberDb = val as Dictionary<string, object?>;
+                GameAddon? owner = GameAddon.BySavedVariable(name);
+                bool keep = owner is not null;
+                object? val = ReadValue(0, keep, isDbRoot: keep);
+                if (keep) (addon, db) = (owner, val as Dictionary<string, object?>);
                 Skip();
                 if (Peek() == (byte)';') _i++;
             }
-            return wuberDb;
+            return (addon, db);
         }
 
         private byte Peek(int offset = 0) => _i + offset < src.Length ? src[_i + offset] : (byte)0;
@@ -392,7 +396,7 @@ public static class SavedFileReader
             return Encoding.ASCII.GetString(src, start, _i - start);
         }
 
-        private Dictionary<string, object?>? ReadTable(int depth, bool keep, bool isWuberDbRoot)
+        private Dictionary<string, object?>? ReadTable(int depth, bool keep, bool isDbRoot)
         {
             if (depth > MaxDepth) Fail("table nesting too deep");
             _i++; // '{'
@@ -408,7 +412,7 @@ public static class SavedFileReader
                 {
                     _i++;
                     Skip();
-                    object? keyVal = ReadValue(depth + 1, keep: true, isWuberDbRoot: false);
+                    object? keyVal = ReadValue(depth + 1, keep: true, isDbRoot: false);
                     if (keyVal is null) Fail("nil table key");
                     Skip();
                     if (Peek() != (byte)']') Fail("expected ']'");
@@ -435,8 +439,8 @@ public static class SavedFileReader
                 if (!hasKey) key = (nextIndex++).ToString(CultureInfo.InvariantCulture);
 
                 Skip();
-                bool keepChild = keep && (!isWuberDbRoot || key is "ruleset" or "chars" or "seenDrivers" or "feedback" or "chanCycle");
-                object? val = ReadValue(depth + 1, keepChild, isWuberDbRoot: false);
+                bool keepChild = keep && (!isDbRoot || key is "ruleset" or "chars" or "seenDrivers" or "feedback" or "chanCycle");
+                object? val = ReadValue(depth + 1, keepChild, isDbRoot: false);
                 if (keepChild && key is not null && val is not null) dict![key] = val;
 
                 Skip();
@@ -448,11 +452,11 @@ public static class SavedFileReader
             return dict;
         }
 
-        private object? ReadValue(int depth, bool keep, bool isWuberDbRoot)
+        private object? ReadValue(int depth, bool keep, bool isDbRoot)
         {
             Skip();
             byte c = Peek();
-            if (c == (byte)'{') return ReadTable(depth, keep, isWuberDbRoot);
+            if (c == (byte)'{') return ReadTable(depth, keep, isDbRoot);
             if (c is (byte)'"' or (byte)'\'') return ReadString();
             if (c == (byte)'[')
             {
