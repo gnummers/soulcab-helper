@@ -1,6 +1,6 @@
 // POST /v1/bug: a player sends a bug report from https://wuber.io/bug/. It is stored for the maintainer only and is
 // never served again by this Worker. Everything in it is untrusted text.
-import { ALLOWED_TAKEOFF_ORIGIN as ALLOWED_ORIGIN, utcDay } from "./check.js";
+import { siteOrigin, utcDay } from "./check.js";
 import { normalizeAddressKey, sha256Hex } from "./routes.js";
 
 export const MAX_BUG_BODY_BYTES = 512 * 1024;
@@ -122,11 +122,12 @@ export function createBugHandler({
   fetcher = (url, init) => fetch(url, init),
 }) {
   const salt = typeof env.INSTALL_SALT === "string" && env.INSTALL_SALT.length >= 16 ? env.INSTALL_SALT : null;
+  const allowedOrigin = siteOrigin(env);
 
   return async function handleBug(request, ctx) {
     const method = request.method.toUpperCase();
     const headers = {
-      "access-control-allow-origin": ALLOWED_ORIGIN,
+      "access-control-allow-origin": allowedOrigin,
       "access-control-allow-methods": "POST, OPTIONS",
       "access-control-allow-headers": "content-type",
       "access-control-max-age": "7200",
@@ -141,7 +142,7 @@ export function createBugHandler({
     const refuse = (status, why, cors) => answer(status, { ok: false, why }, cors);
 
     if (method !== "POST" && method !== "OPTIONS") return refuse(404, "not_found", false);
-    if (request.headers.get("origin") !== ALLOWED_ORIGIN) return refuse(403, "bad_origin", false);
+    if (request.headers.get("origin") !== allowedOrigin) return refuse(403, "bad_origin", false);
     if (method === "OPTIONS") return new Response(null, { status: 204, headers });
     // Older browsers do not send this header.
     const site = request.headers.get("sec-fetch-site");

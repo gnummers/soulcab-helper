@@ -42,6 +42,11 @@ export const MAX_FEEDBACK_PER_HOUR = 5;
 export const MAX_FEEDBACK_CHARS = 500;
 export const ALLOWED_TAKEOFF_ORIGIN = "https://wuber.io";
 
+/** The one website whose forms the service accepts: the SITE_ORIGIN var, such as "https://example.org". */
+export function siteOrigin(env = {}) {
+  return env.SITE_ORIGIN || ALLOWED_TAKEOFF_ORIGIN;
+}
+
 const REALM_SET = new Set(REALMS);
 const FACTION_SET = new Set(FACTIONS);
 const ROLE_SET = new Set(ROLES);
