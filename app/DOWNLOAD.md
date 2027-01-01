@@ -1,12 +1,12 @@
-# Download the Wuber Helper
+# Download the Soulcab Helper
 
-The Wuber Helper is a small open-source Windows tray app for the Wuber World of Warcraft addon and for Soulcab, which is made from it. It fetches the shared list of characters for your realm type and faction into a data file in `Interface/AddOns/WuberHelper/`, and reads the addon's saved file after you log out or `/reload`. It never touches the running game, and needs no account and no login.
+The Soulcab Helper is a small open-source Windows tray app for the Soulcab World of Warcraft addon. It works with Wuber too, the addon Soulcab is made from. It fetches the shared list of characters for your realm type and faction into a data file in `Interface/AddOns/WuberHelper/`, and reads the addon's saved file after you log out or `/reload`. It never touches the running game, and needs no account and no login.
 
 ## How to install
 
 1. Download the zip from the release page.
-2. Unzip it anywhere and run `WuberHelper.exe`. When Windows warns, choose **More info**, then **Run anyway**.
-   We are in the process of getting a certificate, so soon the app will not need this step.
+2. Unzip it anywhere and run `SoulcabHelper.exe`. When Windows warns, choose **More info**, then **Run anyway**.
+   Windows warns because the app is not code-signed. You can [check the download first](#windows-will-warn-check-the-download-first).
 3. It finds your game folder. Tick your characters and press **Join the Soulcab list**.
 
 ## What it reads, and what never leaves your PC
@@ -19,7 +19,7 @@ It never sends your account folder name, file paths, gold, rides, notes, blocks,
 
 1. **Your ticked characters:** character name, realm type, faction, and role (`driver`, `rider`, or `clicker`).
 2. **Your unticked characters:** character name, realm type, and faction, only so the list can take them off.
-3. **Drivers your Wuber heard who are already on the list:** character name, realm type, faction, when they were heard open, and place.
+3. **Drivers your addon heard who are already on the list:** character name, realm type, faction, when they were heard open, and place.
 4. **A random install number** created once on your PC, used to tell installs apart, enforce daily limits, and remove everything your install added.
 5. **Which Wuber chat channels worked**, for the realm type and faction of your listed characters. The Helper also shares which Wuber chat channels were working for your realm type and faction, so other players join the right one. It sends channel names only, never your characters or chats.
 6. **Which realm type each game server is:** for your saved characters that have a realm type, the game's server number and that realm type. Never the character's name. Once three or more installs agree, the server number and realm type go into a public table that helps Wuber 2.9.0 and later tell your realm type by itself.
@@ -33,7 +33,7 @@ It never sends your account folder name, file paths, gold, rides, notes, blocks,
 
 This Helper uses Soulcab's own list at `helper.soulcab.online`. It is a different list from the one the original Wuber Helper uses, with a different maintainer, and the two share no names. So you choose again which characters to list. Names you put on Wuber's list stay there until you take them off with the original Helper or on [Wuber's website](https://wuber.io/privacy/helper/), or until no Helper has confirmed them for 30 days.
 
-Only one of the two Helpers runs at a time. Quit the original one before you start this one, and tick **Start with Windows** again here if you want that.
+Both can be installed, but only one of them runs at a time, because they write the same data file for the game. If the original one is running, this one says so and closes. Quit the original one and turn off its **Start with Windows**, then open this one. Each has its own **Start with Windows**.
 
 ## How long a change takes
 
@@ -50,12 +50,12 @@ Only one of the two Helpers runs at a time. Quit the original one before you sta
 3. Use **Take me off** at [soulcab.online/remove-my-name](https://soulcab.online/remove-my-name/).
 4. Uninstall the Helper or stop using it (names not confirmed for 30 days are removed automatically).
 
-## Windows will warn: the file is not signed yet. Check it first:
+## Windows will warn: check the download first
 
-The app is not code-signed yet (we are getting a certificate; see [CODE_SIGNING.md](../CODE_SIGNING.md)), so Windows SmartScreen shows a warning when you run it. Before clicking **More info** and **Run anyway**, check the zip's SHA-256 checksum in PowerShell and compare it with the `.sha256` file on this release page:
+The app is not code-signed (see [CODE_SIGNING.md](../CODE_SIGNING.md)), so Windows SmartScreen shows a warning when you run it. Before clicking **More info** and **Run anyway**, check the zip's SHA-256 checksum in PowerShell and compare it with the `.sha256` file on this release page:
 
 ```powershell
-Get-FileHash WuberHelper-<version>.zip -Algorithm SHA256
+Get-FileHash SoulcabHelper-<version>.zip -Algorithm SHA256
 ```
 
-Source code: [github.com/gnummers/wuber-helper](https://github.com/gnummers/wuber-helper)
+Source code: [github.com/gnummers/soulcab-helper](https://github.com/gnummers/soulcab-helper). The Soulcab Helper is made from the [Wuber Helper](https://github.com/WuberAddon/wuber-helper) by the Wuber authors, under the same GPL-3.0 licence.

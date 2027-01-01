@@ -42,7 +42,7 @@ if ([string]::IsNullOrWhiteSpace($PublishDir)) {
     }
 }
 
-$exePath = Join-Path $PublishDir "WuberHelper.exe"
+$exePath = Join-Path $PublishDir "SoulcabHelper.exe"
 if (-not (Test-Path -LiteralPath $exePath)) {
     throw "Missing published executable at $exePath"
 }
@@ -63,7 +63,7 @@ $stageDir = Join-Path $env:TEMP ("wuber-helper-msix-stage-" + [Guid]::NewGuid().
 $stageAssets = Join-Path $stageDir "Assets"
 New-Item -ItemType Directory -Force -Path $stageAssets | Out-Null
 
-Copy-Item -LiteralPath $exePath -Destination (Join-Path $stageDir "WuberHelper.exe") -Force
+Copy-Item -LiteralPath $exePath -Destination (Join-Path $stageDir "SoulcabHelper.exe") -Force
 Copy-Item -Path (Join-Path $msixRoot "Assets\*.png") -Destination $stageAssets -Force
 
 $manifestXml = [xml](Get-Content -LiteralPath (Join-Path $msixRoot "AppxManifest.xml"))
@@ -71,7 +71,7 @@ $manifestXml.Package.Identity.SetAttribute("Version", $msixVersion)
 $manifestOut = Join-Path $stageDir "AppxManifest.xml"
 $manifestXml.Save($manifestOut)
 
-$msixName = "WuberHelper-$Version-x64.msix"
+$msixName = "SoulcabHelper-$Version-x64.msix"
 $msixPath = Join-Path $OutDir $msixName
 if (Test-Path -LiteralPath $msixPath) {
     Remove-Item -LiteralPath $msixPath -Force
@@ -84,7 +84,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if ($MakeUpload) {
-    $uploadPath = Join-Path $OutDir "WuberHelper-$Version-x64.msixupload"
+    $uploadPath = Join-Path $OutDir "SoulcabHelper-$Version-x64.msixupload"
     $uploadZip = "$uploadPath.zip"
     if (Test-Path -LiteralPath $uploadPath) {
         Remove-Item -LiteralPath $uploadPath -Force

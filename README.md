@@ -1,6 +1,8 @@
-# Wuber Helper
+# Soulcab Helper
 
-Wuber Helper is an optional companion app and list service for the Wuber World of Warcraft addon that lets players add their characters to the shared Wuber list, remove them at any time, and fetch the current list for their realm type and faction. Licensed under GPL-3.0.
+Soulcab Helper is an optional companion app and list service for the Soulcab World of Warcraft addon that lets players add their characters to the shared Soulcab list, remove them at any time, and fetch the current list for their realm type and faction. Licensed under GPL-3.0.
+
+It is made from the [Wuber Helper](https://github.com/WuberAddon/wuber-helper) by the Wuber authors, and works with the Wuber addon too. The data folder `Interface/AddOns/WuberHelper`, the `WuberHelperData` table and the project names in the code keep the original name, because addons read them.
 
 ## Checks
 

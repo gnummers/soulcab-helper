@@ -112,7 +112,7 @@ public class FreshListAndHoursTests
         string hoursBlock = "  hours = {\n    [\"EU-PvE\"] = { H = { [\"Mia Farwalker\"] = \"0f0000L\", [\"Tia Stonepath\"] = \"00ff00\" } },\n  },\n";
         Assert.Contains(hoursBlock, b);
         Assert.Equal(a, b.Replace(hoursBlock, ""));
-        Assert.StartsWith("-- Written by the Wuber Helper. Data only. Safe to delete.\nWuberHelperData = { v = 1, made = 1765600000,", b);
+        Assert.StartsWith("-- Written by the Soulcab Helper. Data only. Safe to delete.\nWuberHelperData = { v = 1, made = 1765600000,", b);
     }
 
     [Fact]

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace WuberHelper.Tests;
 
-// The website picture is made by WuberHelper.exe --screenshot: it shows only made-up names and reads nothing on the PC.
+// The website picture is made by SoulcabHelper.exe --screenshot: it shows only made-up names and reads nothing on the PC.
 [Collection("Windows")]
 public sealed class ScreenshotModeTests
 {
@@ -37,7 +37,7 @@ public sealed class ScreenshotModeTests
     [Fact]
     public void SampleEngine_HoldsNoGameFolderSavedFileOrSettingsPath()
     {
-        var engine = new ScreenshotMode.SampleEngine("2.9.0");
+        var engine = new ScreenshotMode.SampleEngine("1.0.1");
         Assert.True(engine.GameInfo.Found);
         Assert.Null(engine.GameInfo.ClientFolder);
         Assert.Empty(engine.GameInfo.SavedFiles);
@@ -53,7 +53,7 @@ public sealed class ScreenshotModeTests
         DateTime? before = File.Exists(settingsPath) ? File.GetLastWriteTimeUtc(settingsPath) : null;
         RunSta(() =>
         {
-            var engine = new ScreenshotMode.SampleEngine("2.9.0");
+            var engine = new ScreenshotMode.SampleEngine("1.0.1");
             using var window = new MainWindow(engine, new NoStartup()) { AllowClose = true };
             window.StartPosition = FormStartPosition.Manual;
             window.Location = new Point(-20000, -20000);
@@ -62,10 +62,10 @@ public sealed class ScreenshotModeTests
             Application.DoEvents();
             var shown = window.ShownRows.Select(r => r.Name.ToLowerInvariant()).ToList();
             Assert.Equal(ScreenshotMode.SampleNames, shown);
-            Assert.Contains("Wuber 2.9.0 found", AllText(window));
+            Assert.Contains("Soulcab 1.0.1 found", AllText(window));
             window.Close();
 
-            using Bitmap bmp = ScreenshotMode.Render(new ScreenshotMode.SampleEngine("2.9.0"), out int _);
+            using Bitmap bmp = ScreenshotMode.Render(new ScreenshotMode.SampleEngine("1.0.1"), out int _);
             Assert.True(bmp.Width > 400 && bmp.Height > 400);
         });
         DateTime? after = File.Exists(settingsPath) ? File.GetLastWriteTimeUtc(settingsPath) : null;
@@ -89,7 +89,7 @@ public sealed class ScreenshotModeTests
         string root = FindRepoRoot();
         string steps = File.ReadAllText(Path.Combine(root, "RELEASE.md"));
         Assert.Contains("--screenshot", steps, StringComparison.Ordinal);
-        Assert.Contains("site/assets/img/helper-window.webp", steps, StringComparison.Ordinal);
+        Assert.Contains("soulcab-site/assets/img/soulcab-helper.webp", steps, StringComparison.Ordinal);
         string script = File.ReadAllText(Path.Combine(root, "ci.ps1"));
         Assert.Contains("'--screenshot'", script, StringComparison.Ordinal);
     }

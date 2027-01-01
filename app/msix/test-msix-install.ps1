@@ -63,7 +63,7 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw "dotnet publish failed with exit code $LASTEXITCODE"
         }
-        Copy-Item -LiteralPath (Join-Path $devPub "WuberHelper.exe") -Destination (Join-Path $devStage "WuberHelper.exe") -Force
+        Copy-Item -LiteralPath (Join-Path $devPub "SoulcabHelper.exe") -Destination (Join-Path $devStage "SoulcabHelper.exe") -Force
         Copy-Item -Path (Join-Path $msixRoot "Assets\*.png") -Destination $devAssets -Force
         Copy-Item -LiteralPath (Join-Path $msixRoot "AppxManifest.xml") -Destination (Join-Path $devStage "AppxManifest.xml") -Force
         Add-AppxPackage -Register (Join-Path $devStage "AppxManifest.xml")
@@ -71,9 +71,9 @@ try {
         throw "Cannot install unsigned or self-signed MSIX: Windows Developer Mode is off and this shell is not Administrator."
     }
 
-    $installedPkg = Get-AppxPackage -Name "Wuber.WuberHelper" | Select-Object -First 1
+    $installedPkg = Get-AppxPackage -Name "Soulcab.SoulcabHelper" | Select-Object -First 1
     if ($null -eq $installedPkg) {
-        throw "Wuber.WuberHelper did not appear in Get-AppxPackage after Add-AppxPackage."
+        throw "Soulcab.SoulcabHelper did not appear in Get-AppxPackage after Add-AppxPackage."
     }
 
     $foreverDir = Join-Path $fakeGame "_forever_"
@@ -85,14 +85,14 @@ try {
     Set-Content -LiteralPath (Join-Path $wuberAddonDir "Wuber.toc") -Value "## Interface: 16001`n## Version: 2.6.1" -Encoding UTF8
     Set-Content -LiteralPath (Join-Path $savedVarsDir "Wuber.lua") -Value "WuberDB = {}" -Encoding UTF8
 
-    $aliasExe = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\WuberHelper.exe"
+    $aliasExe = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\SoulcabHelper.exe"
     if (-not (Test-Path -LiteralPath $aliasExe)) {
         throw "App execution alias not found at $aliasExe"
     }
 
     $output = & $aliasExe --self-check-folder $fakeGame 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0) {
-        throw "Packaged WuberHelper.exe --self-check-folder failed ($LASTEXITCODE): $output"
+        throw "Packaged SoulcabHelper.exe --self-check-folder failed ($LASTEXITCODE): $output"
     }
 
     $dataLua = Join-Path $foreverDir "Interface\AddOns\WuberHelper\Data.lua"

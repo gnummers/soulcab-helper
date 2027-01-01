@@ -16,6 +16,26 @@ public sealed class StartupRegistrationTests
         public void SetEnabled(bool enabled) { }
     }
 
+    // The two Helpers write the same data file, so the original's lock must keep the exact name it uses.
+    [Fact]
+    public void Locks_AreOurOwnAndTheOriginalHelpers()
+    {
+        Assert.Equal(@"Local\SoulcabHelper_SingleInstance", Program.OwnLock);
+        Assert.Equal(@"Local\WuberHelper_SingleInstance", Program.OriginalHelperLock);
+    }
+
+    [Theory]
+    [InlineData("soulcab.ico")]
+    [InlineData("logo-96.png")]
+    [InlineData("wheel-256.png")]
+    [InlineData("crystal-160.png")]
+    public void Artwork_IsInTheApp(string name)
+    {
+        using Stream? s = typeof(Program).Assembly.GetManifestResourceStream("WuberHelper.Resources." + name);
+        Assert.NotNull(s);
+        Assert.Equal("SoulcabHelper", typeof(Program).Assembly.GetName().Name);
+    }
+
     [Fact]
     public void Create_WhenPackaged_ReturnsMsixStartup()
     {

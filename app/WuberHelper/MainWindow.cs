@@ -60,7 +60,7 @@ public sealed class MainWindow : ThemedForm
     {
         _engine = engine;
         _startup = startupRegistry;
-        _confirm = confirmAction ?? (msg => MessageBox.Show(this, msg, "Wuber Helper", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes);
+        _confirm = confirmAction ?? (msg => MessageBox.Show(this, msg, "Soulcab Helper", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes);
         _openUrl = openUrl ?? (_ => { });
         _showClickerConfirm = showClickerConfirm ?? (dlg => dlg.ShowDialog(this) == DialogResult.OK && dlg.Confirmed);
 
@@ -121,7 +121,7 @@ public sealed class MainWindow : ThemedForm
         websiteButton.Click += (_, _) => _openUrl(WebsiteUrl);
         seeSentButton.Click += (_, _) => ShowSendLog();
 
-        var titleLbl = new Label { Name = "headerTitleLabel", Text = $"Wuber Helper {Program.GetDisplayVersion()}", AutoSize = true, Font = WuberTheme.HeadingFont, ForeColor = WuberTheme.Text, Margin = new Padding(0, 0, 0, 2), Anchor = AnchorStyles.Left };
+        var titleLbl = new Label { Name = "headerTitleLabel", Text = $"Soulcab Helper {Program.GetDisplayVersion()}", AutoSize = true, Font = WuberTheme.HeadingFont, ForeColor = WuberTheme.Text, Margin = new Padding(0, 0, 0, 2), Anchor = AnchorStyles.Left };
         var titleStack = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Margin = new Padding(0), Anchor = AnchorStyles.Left };
         titleStack.Controls.Add(titleLbl, 0, 0);
         titleStack.Controls.Add(_gameLabel, 0, 1);
@@ -202,7 +202,7 @@ public sealed class MainWindow : ThemedForm
     {
         _update = release;
         _dismissUpdate = dismiss;
-        updateLabel.Text = release is null ? string.Empty : $"Wuber Helper {release.Latest} is out:";
+        updateLabel.Text = release is null ? string.Empty : $"Soulcab Helper {release.Latest} is out:";
         updateRow.Visible = release is not null;
     }
 

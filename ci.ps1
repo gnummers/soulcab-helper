@@ -67,7 +67,7 @@ function Build-App([string]$tree, [string]$out, [string]$version, [switch]$NoMsi
             '-p:PublishSingleFile=true', '-p:EnableCompressionInSingleFile=true', "-p:Version=$version", '-o', $publish)
     } finally { Pop-Location }
 
-    $exe = Join-Path $publish 'WuberHelper.exe'
+    $exe = Join-Path $publish 'SoulcabHelper.exe'
     if (-not (Test-Path -LiteralPath $exe)) { throw "Missing published exe at $exe" }
     $actual = (& $exe --version | Out-String).Trim()
     if ($LASTEXITCODE -ne 0 -or $actual -ne $version) { throw "--version: expected '$version', got '$actual' (exit $LASTEXITCODE)" }
@@ -78,7 +78,7 @@ function Build-App([string]$tree, [string]$out, [string]$version, [switch]$NoMsi
     $p = Start-Process -FilePath $exe -ArgumentList '--screenshot', "`"$png`"" -Wait -PassThru -NoNewWindow
     if ($p.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $png)) { throw "--screenshot failed (exit $($p.ExitCode))" }
 
-    if ($NoMsix) { Say 'app: MSIX package left out (-SkipMsix)'; return }
+    if ($NoMsix) { Say 'app: MSIX package left out'; return }
     Say 'app: unsigned MSIX package'
     & (Join-Path $tree 'app/msix/build-msix.ps1') -Version $version -PublishDir $publish -OutDir (Join-Path $out 'msix') -MakeUpload | Out-Host
 }
@@ -141,9 +141,8 @@ function New-Release {
         $commit = (& git rev-parse --verify --quiet "refs/tags/$Tag^{commit}" | Out-String).Trim()
         if (-not $commit) { throw "there is no tag $Tag here: make it first (git tag $Tag), or fetch it (git fetch --tags)" }
         $out = Join-Path $root 'release-out'
-        $zip = Join-Path $out "WuberHelper-$version.zip"
-        $files = @($zip, "$zip.sha256", (Join-Path $out "msix/WuberHelper-$version-x64.msixupload"),
-            (Join-Path $out "msix/WuberHelper-$version-x64.msix"))
+        $zip = Join-Path $out "SoulcabHelper-$version.zip"
+        $files = @($zip, "$zip.sha256")
         $notesPath = Join-Path $out 'release-notes.md'
         # written last, so it is only there when everything before it is complete
         $builtFrom = Join-Path $out 'built-from.txt'
@@ -162,13 +161,13 @@ function New-Release {
             $tree = Join-Path ([System.IO.Path]::GetTempPath()) ('wuber-helper-' + [Guid]::NewGuid().ToString('N'))
             Invoke-Checked 'git' @('worktree', 'add', '--quiet', '--detach', $tree, $commit)
             try {
-                Build-App $tree $out $version
+                Build-App $tree $out $version -NoMsix
 
                 Say 'release: zip, checksum and notes'
                 $zipName = Split-Path -Leaf $zip
                 $stage = Join-Path $out 'stage'
                 New-EmptyFolder $stage
-                Copy-Item -LiteralPath (Join-Path $out 'publish/WuberHelper.exe') -Destination $stage
+                Copy-Item -LiteralPath (Join-Path $out 'publish/SoulcabHelper.exe') -Destination $stage
                 Copy-Item -LiteralPath (Join-Path $tree 'LICENSE') -Destination $stage
                 Copy-Item -LiteralPath (Join-Path $tree 'app/README.txt') -Destination $stage
                 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
@@ -188,7 +187,7 @@ function New-Release {
         if (-not $Draft) { Say "release: built $version from $($commit.Substring(0, 9)) into $out; nothing is on GitHub (-Draft makes the draft)"; return }
         Say "release: draft $Tag on $repo"
         Invoke-Checked 'gh' (@('release', 'create', $Tag) + $files + @('--repo', $repo, '--verify-tag', '--draft',
-            '--title', "Wuber Helper $version", '--notes-file', $notesPath))
+            '--title', "Soulcab Helper $version", '--notes-file', $notesPath))
     } finally { Pop-Location }
 }
 
