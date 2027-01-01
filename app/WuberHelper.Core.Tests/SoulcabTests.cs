@@ -204,16 +204,26 @@ public sealed class SoulcabTests : IDisposable
         Assert.All(Read(), s => Assert.Empty(s.Channels));
     }
 
-    [Fact]
-    public void FeedbackTypedInSoulcab_IsNotReadForSending_WubersStillIs()
+    [Theory]
+    [InlineData("Wuber")]
+    [InlineData("Soulcab")]
+    public void FeedbackTypedInTheGame_IsNotSent(string addon)
     {
-        const string feedback = """["feedback"] = { { ["id"] = "1765000000-123456", ["at"] = 1765000000, ["ver"] = "1.0.0", ["text"] = "More summons please" } },""";
-        Install("Soulcab", "1.0.0");
-        Save("Soulcab", Logout, feedback);
+        Install(addon, "1.0.0");
+        string path = Save(addon, Logout, """["feedback"] = { { ["id"] = "1765000000-123456", ["at"] = 1765000000, ["ver"] = "1.0.0", ["text"] = "More summons please" } },""");
+        Assert.Single(SavedFileReader.ReadFile(path).Snapshot!.Feedback);
         Assert.Empty(Assert.Single(Read()).Feedback);
+    }
 
-        Save("Wuber", Logout, feedback);
-        Assert.Single(Read().Single(s => s.Addon == GameAddon.Wuber).Feedback);
+    [Theory]
+    [InlineData("https://helper.wuber.io")]
+    [InlineData("https://wuber.io/assets/helper/settings.json")]
+    [InlineData("https://soulcab.online.wuber.io")]
+    public void TheOriginalServiceIsNeverUsed(string url)
+    {
+        Assert.False(HelperSettings.IsAllowedSiteUrl(url));
+        Assert.All(new[] { ServiceEndpoints.RemoteSettingsUrl, ServiceEndpoints.BuiltIn.Service, ServiceEndpoints.BuiltIn.Lists }, u => Assert.True(HelperSettings.IsAllowedSiteUrl(u)));
+        Assert.DoesNotContain("WuberHelper", HelperSettings.DefaultPath);
     }
 
     [Fact]

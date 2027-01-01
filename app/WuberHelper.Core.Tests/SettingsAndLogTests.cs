@@ -47,17 +47,17 @@ public sealed class SettingsAndLogTests
     {
         using var subClient = new HttpClient(new StaticHandler(
             HttpStatusCode.OK,
-            """{"v":1,"service":"https://api.wuber.io","lists":"https://cdn.wuber.io/v1/list/"}"""));
+            """{"v":1,"service":"https://api.soulcab.online","lists":"https://cdn.soulcab.online/v1/list/"}"""));
         ServiceEndpoints sub = await HelperSettings.FetchEndpointsAsync(subClient);
-        Assert.Equal("https://api.wuber.io", sub.Service);
-        Assert.Equal("https://cdn.wuber.io/v1/list/", sub.Lists);
+        Assert.Equal("https://api.soulcab.online", sub.Service);
+        Assert.Equal("https://cdn.soulcab.online/v1/list/", sub.Lists);
 
         using var rootClient = new HttpClient(new StaticHandler(
             HttpStatusCode.OK,
-            """{"v":1,"service":"https://wuber.io","lists":"https://wuber.io/v1/list/"}"""));
+            """{"v":1,"service":"https://soulcab.online","lists":"https://soulcab.online/v1/list/"}"""));
         ServiceEndpoints root = await HelperSettings.FetchEndpointsAsync(rootClient);
-        Assert.Equal("https://wuber.io", root.Service);
-        Assert.Equal("https://wuber.io/v1/list/", root.Lists);
+        Assert.Equal("https://soulcab.online", root.Service);
+        Assert.Equal("https://soulcab.online/v1/list/", root.Lists);
 
         using var evilClient = new HttpClient(new StaticHandler(
             HttpStatusCode.OK,
@@ -66,7 +66,7 @@ public sealed class SettingsAndLogTests
 
         using var lookalikeClient = new HttpClient(new StaticHandler(
             HttpStatusCode.OK,
-            """{"v":1,"service":"https://evilwuber.io","lists":"https://evilwuber.io/v1/list/"}"""));
+            """{"v":1,"service":"https://evilsoulcab.online","lists":"https://evilsoulcab.online/v1/list/"}"""));
         Assert.Equal(ServiceEndpoints.BuiltIn, await HelperSettings.FetchEndpointsAsync(lookalikeClient));
 
         using var badClient = new HttpClient(new StaticHandler(HttpStatusCode.InternalServerError, "err"));

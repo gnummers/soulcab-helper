@@ -24,7 +24,7 @@ public sealed class UpdateNoticeTests
     private static HttpResponseMessage Json(string body, HttpStatusCode code = HttpStatusCode.OK) =>
         new(code) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
-    private static string Latest(string version, string url = "https://wuber.io/helper/") =>
+    private static string Latest(string version, string url = "https://soulcab.online/helper/") =>
         $$"""{"latest":"{{version}}","url":"{{url}}"}""";
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class UpdateNoticeTests
     [Fact]
     public async Task SendToleratesAnUnknownUpdateField()
     {
-        var handler = new Handler(_ => Json("""{"ok":true,"update":{"latest":"9.0.0","url":"https://wuber.io/helper/"}}"""));
+        var handler = new Handler(_ => Json("""{"ok":true,"update":{"latest":"9.0.0","url":"https://soulcab.online/helper/"}}"""));
         using var client = new ListClient(handler, Endpoints, "1.0.7");
 
         ApiResponse res = await client.SendAsync("""{"v":1}""");
@@ -59,10 +59,10 @@ public sealed class UpdateNoticeTests
     [InlineData("""{"ok":false}""", HttpStatusCode.NotFound)]
     [InlineData("not json", HttpStatusCode.OK)]
     [InlineData("[]", HttpStatusCode.OK)]
-    [InlineData("""{"latest":7,"url":"https://wuber.io/helper/"}""", HttpStatusCode.OK)]
-    [InlineData("""{"latest":"soon","url":"https://wuber.io/helper/"}""", HttpStatusCode.OK)]
+    [InlineData("""{"latest":7,"url":"https://soulcab.online/helper/"}""", HttpStatusCode.OK)]
+    [InlineData("""{"latest":"soon","url":"https://soulcab.online/helper/"}""", HttpStatusCode.OK)]
     [InlineData("""{"latest":"9.0.0","url":"https://example.com/helper/"}""", HttpStatusCode.OK)]
-    [InlineData("""{"latest":"9.0.0","url":"http://wuber.io/helper/"}""", HttpStatusCode.OK)]
+    [InlineData("""{"latest":"9.0.0","url":"http://soulcab.online/helper/"}""", HttpStatusCode.OK)]
     [InlineData("""{"latest":"9.0.0"}""", HttpStatusCode.OK)]
     public async Task BadAnswersShowNothing(string body, HttpStatusCode code)
     {

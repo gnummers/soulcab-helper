@@ -47,7 +47,7 @@ public sealed class LogAndHttpChecksTests
     {
         var endpoints = new ServiceEndpoints(1, "https://example.test", "https://example.test/v1/list/");
         using var client = new ListClient(
-            new StaticHandler(HttpStatusCode.OK, """{"latest":"1.2.3\n","url":"https://wuber.io/helper/"}"""),
+            new StaticHandler(HttpStatusCode.OK, """{"latest":"1.2.3\n","url":"https://soulcab.online/helper/"}"""),
             endpoints,
             "1.0.0");
 
@@ -56,26 +56,26 @@ public sealed class LogAndHttpChecksTests
     }
 
     [Theory]
-    [InlineData("https://wuber.io:8443/helper/")]
-    [InlineData("https://wuber.io/helper/\n")]
-    [InlineData("https://wuber.io/helper/\r\n")]
-    public void IsAllowedWuberUrl_RejectsCustomPortsAndControlChars(string url)
+    [InlineData("https://soulcab.online:8443/helper/")]
+    [InlineData("https://soulcab.online/helper/\n")]
+    [InlineData("https://soulcab.online/helper/\r\n")]
+    public void IsAllowedSiteUrl_RejectsCustomPortsAndControlChars(string url)
     {
-        Assert.False(HelperSettings.IsAllowedWuberUrl(url));
+        Assert.False(HelperSettings.IsAllowedSiteUrl(url));
     }
 
     [Fact]
-    public void IsAllowedWuberUrl_RejectsUserInfo()
+    public void IsAllowedSiteUrl_RejectsUserInfo()
     {
-        string withUserInfo = "https://" + "acct:pw" + "@" + "wuber.io/helper/";
-        Assert.False(HelperSettings.IsAllowedWuberUrl(withUserInfo));
+        string withUserInfo = "https://" + "acct:pw" + "@" + "soulcab.online/helper/";
+        Assert.False(HelperSettings.IsAllowedSiteUrl(withUserInfo));
     }
 
     [Fact]
     public async Task FetchEndpoints_FallsBackOnOversizedBody()
     {
         string pad = new('x', 80 * 1024);
-        string big = $$$"""{"v":1,"service":"https://api.wuber.io","lists":"https://cdn.wuber.io/v1/list/","pad":"{{{pad}}}"}""";
+        string big = $$$"""{"v":1,"service":"https://api.soulcab.online","lists":"https://cdn.soulcab.online/v1/list/","pad":"{{{pad}}}"}""";
         using var client = new HttpClient(new StaticHandler(HttpStatusCode.OK, big));
 
         ServiceEndpoints endpoints = await HelperSettings.FetchEndpointsAsync(client);
@@ -88,7 +88,7 @@ public sealed class LogAndHttpChecksTests
         var endpoints = new ServiceEndpoints(1, "https://example.test", "https://example.test/v1/list/");
 
         string pad80k = new('a', 80 * 1024);
-        string bigLatest = $$$"""{"latest":"1.2.3","url":"https://wuber.io/helper/","pad":"{{{pad80k}}}"}""";
+        string bigLatest = $$$"""{"latest":"1.2.3","url":"https://soulcab.online/helper/","pad":"{{{pad80k}}}"}""";
         using (var client = new ListClient(new StaticHandler(HttpStatusCode.OK, bigLatest), endpoints))
             Assert.Null(await client.FetchLatestAsync());
 

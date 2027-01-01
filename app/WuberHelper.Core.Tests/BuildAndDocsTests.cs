@@ -43,7 +43,7 @@ public sealed class BuildAndDocsTests
         Assert.DoesNotContain("attestation", text, StringComparison.OrdinalIgnoreCase);
 
         Assert.Contains("## How to install", text, StringComparison.Ordinal);
-        Assert.Contains("Join the Wuber list", text, StringComparison.Ordinal);
+        Assert.Contains("Join the Soulcab list", text, StringComparison.Ordinal);
         Assert.Contains("We are in the process of getting a certificate, so soon the app will not need this step.", text, StringComparison.Ordinal);
         Assert.Contains("we are getting a certificate; see", text, StringComparison.Ordinal);
         Assert.True(
@@ -99,9 +99,9 @@ public sealed class BuildAndDocsTests
         string[] lines = File.ReadAllLines(readmePath).Where(l => !string.IsNullOrWhiteSpace(l)).ToArray();
         Assert.Equal(5, lines.Length);
         string joined = string.Join("\n", lines);
-        Assert.Contains("https://wuber.io/", joined, StringComparison.Ordinal);
+        Assert.Contains("https://soulcab.online/", joined, StringComparison.Ordinal);
         Assert.Contains("GPL-3.0", joined, StringComparison.Ordinal);
-        Assert.Contains("https://github.com/WuberAddon/wuber-helper", joined, StringComparison.Ordinal);
+        Assert.Contains("https://github.com/gnummers/wuber-helper", joined, StringComparison.Ordinal);
     }
 
     [Fact]

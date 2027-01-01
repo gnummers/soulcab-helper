@@ -76,7 +76,7 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
         _client = new ListClient(HelperSettings.CreateHttpHandler(), endpoints, Program.GetDisplayVersion());
         _engine = new Engine(Settings, _client, _sendLog, HelperSettings.DefaultPath);
         GameInfo = GameFolders.Find(Settings.GameFolder);
-        if (GameInfo.Found && GameInfo.ClientFolder is not null) _engine.LoadCachedLists(GameInfo.ClientFolder);
+        LoadCachedLists();
         if (Settings.Characters.Count > 0) AttachWatcher();
     }
 
@@ -91,6 +91,12 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
         _client = client;
         _engine = engine;
         GameInfo = gameInfo;
+    }
+
+    // Before setup, a data file already there is the original Helper's: its names are another service's list, not this one's.
+    private void LoadCachedLists()
+    {
+        if (Settings.Characters.Count > 0 && GameInfo.Found && GameInfo.ClientFolder is not null) _engine.LoadCachedLists(GameInfo.ClientFolder);
     }
 
     public UpdateNotice CreateUpdateNotice() => new(_client, Settings, SaveSettings);
@@ -118,7 +124,7 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
         Settings.GameFolder = folder;
         GameInfo = _findGame(folder);
         Settings.Save(_settingsPath);
-        if (GameInfo.Found && GameInfo.ClientFolder is not null) _engine.LoadCachedLists(GameInfo.ClientFolder);
+        LoadCachedLists();
         if (Settings.Characters.Count > 0) AttachWatcher();
     }
 
@@ -146,7 +152,7 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
                 GameInstallInfo found = _findGame(Settings.GameFolder);
                 if (!found.Found || found.ClientFolder is null) return;
                 GameInfo = found;
-                _engine.LoadCachedLists(found.ClientFolder);
+                LoadCachedLists();
             }
             else
             {
@@ -281,7 +287,7 @@ internal sealed class TrayApp : ApplicationContext
 
     internal static bool TryResolveAllowedUrl(string? url, out string canonicalUrl)
     {
-        if (HelperSettings.IsAllowedWuberUrl(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
+        if (HelperSettings.IsAllowedSiteUrl(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
         {
             canonicalUrl = uri.AbsoluteUri;
             return true;

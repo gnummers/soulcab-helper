@@ -8,7 +8,7 @@ public sealed class SendLog(string? path = null)
     private static readonly Regex InstallFieldPattern = new("(\"install\"\\s*:\\s*\")[^\"\\\\]+(\")", RegexOptions.CultureInvariant);
     private readonly object _gate = new();
     public string FilePath { get; } = string.IsNullOrWhiteSpace(path)
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WuberHelper", "sent.log")
+        ? Path.Combine(HelperSettings.DataFolder, "sent.log")
         : path;
 
     public static string MaskInstallId(string text) => InstallFieldPattern.Replace(text, "$1<redacted>$2");

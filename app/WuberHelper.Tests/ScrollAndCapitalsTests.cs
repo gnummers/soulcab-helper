@@ -174,7 +174,7 @@ public sealed class ScrollAndCapitalsTests
             Assert.Equal(before, list.AutoScrollPosition);
 
             // A line that appears above the list takes its room from the list, not from the buttons.
-            form.ShowUpdate(new HelperRelease("9.0.0", "https://wuber.io/helper/"), () => { });
+            form.ShowUpdate(new HelperRelease("9.0.0", "https://soulcab.online/helper/"), () => { });
             Application.DoEvents();
             AssertInView(area, form.getUpdateButton, form.pauseButton, form.websiteButton);
         });
