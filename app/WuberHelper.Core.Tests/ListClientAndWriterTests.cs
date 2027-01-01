@@ -65,8 +65,8 @@ public sealed class ListClientAndWriterTests
             Assert.Equal(
             [
                 "## Interface: 16001",
-                "## Title: Wuber Helper data",
-                "## Notes: Names from the Wuber Helper. Data only.",
+                "## Title: Soulcab Helper data",
+                "## Notes: Names from the Soulcab Helper. Data only.",
                 "Data.lua"
             ], tocLines);
 

@@ -31,10 +31,11 @@ public interface IStartupRegistry
     void SetEnabled(bool enabled);
 }
 
+/// <summary>Its own value, so that the original Helper's "Start with Windows" is never changed from here.</summary>
 public sealed class HkcuStartupRegistry : IStartupRegistry
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "WuberHelper";
+    private const string ValueName = "SoulcabHelper";
 
     public bool IsEnabled()
     {
@@ -220,9 +221,9 @@ internal sealed class TrayApp : ApplicationContext
         _menu.Items.Add(_pauseItem);
         _menu.Items.Add("Quit", null, (_, _) => Quit());
 
-        using Stream? icoStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("WuberHelper.Resources.wuber.ico");
-        _icon = icoStream is not null ? new Icon(icoStream) : null;
-        _tray = new NotifyIcon { Icon = _icon ?? SystemIcons.Application, Text = $"Wuber Helper {Program.GetDisplayVersion()}", ContextMenuStrip = _menu, Visible = true };
+        using Stream? icoStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("WuberHelper.Resources.soulcab.ico");
+        _icon = icoStream is not null ? new Icon(icoStream, SystemInformation.SmallIconSize) : null;
+        _tray = new NotifyIcon { Icon = _icon ?? SystemIcons.Application, Text = $"Soulcab Helper {Program.GetDisplayVersion()}", ContextMenuStrip = _menu, Visible = true };
         _tray.DoubleClick += (_, _) => ShowWindow();
         _tray.BalloonTipClicked += (_, _) => { if (_balloonUrl is not null) OpenUrl(_balloonUrl); };
 
@@ -277,7 +278,7 @@ internal sealed class TrayApp : ApplicationContext
             if (_updates.TakeTrayNotice() is { } release)
             {
                 _balloonUrl = release.Url;
-                _tray.ShowBalloonTip(10000, "Wuber Helper", $"Wuber Helper {release.Latest} is out: click to get it.", ToolTipIcon.Info);
+                _tray.ShowBalloonTip(10000, "Soulcab Helper", $"Soulcab Helper {release.Latest} is out: click to get it.", ToolTipIcon.Info);
             }
         }
         finally { _checkingUpdate = false; }

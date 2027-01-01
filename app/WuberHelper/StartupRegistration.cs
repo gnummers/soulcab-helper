@@ -21,7 +21,7 @@ internal static class PackageIdentity
 
 public sealed class MsixStartupRegistry : IStartupRegistry
 {
-    private const string TaskId = "WuberHelperStartup";
+    private const string TaskId = "SoulcabHelperStartup";
 
     public bool IsEnabled()
     {

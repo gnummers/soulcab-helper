@@ -5,8 +5,8 @@ using WuberHelper.Core;
 namespace WuberHelper;
 
 /// <summary>
-/// WuberHelper.exe --screenshot &lt;out.png&gt;: draws the real main window with made-up sample data, saves it as a PNG and
-/// exits (--wuber-version names the Wuber version the window says it found). It is the picture on the website. It never reads the game folder, the settings, the send log or anything
+/// SoulcabHelper.exe --screenshot &lt;out.png&gt;: draws the real main window with made-up sample data, saves it as a PNG and
+/// exits (--soulcab-version names the Soulcab version the window says it found). It is the picture on the website. It never reads the game folder, the settings, the send log or anything
 /// else on the PC, and never sends or saves anything but the picture: public pictures never show a player's names.
 /// </summary>
 internal static class ScreenshotMode
@@ -20,13 +20,13 @@ internal static class ScreenshotMode
     {
         if (args.Length < 2 || string.IsNullOrWhiteSpace(args[1]) || args[1].StartsWith("--", StringComparison.Ordinal))
         {
-            Console.Error.WriteLine("Usage: WuberHelper.exe --screenshot <out.png> [--wuber-version <version>]");
+            Console.Error.WriteLine("Usage: SoulcabHelper.exe --screenshot <out.png> [--soulcab-version <version>]");
             return 2;
         }
         string outPath = Path.GetFullPath(args[1]);
-        string wuberVersion = string.Empty;
+        string soulcabVersion = string.Empty;
         for (int i = 2; i + 1 < args.Length; i++)
-            if (string.Equals(args[i], "--wuber-version", StringComparison.Ordinal)) wuberVersion = args[i + 1];
+            if (string.Equals(args[i], "--soulcab-version", StringComparison.Ordinal)) soulcabVersion = args[i + 1];
 
         // 100% scale whatever the screen is set to: the window is laid out and drawn at 96 dpi.
         SetThreadDpiAwarenessContext(DpiAwarenessContextUnaware);
@@ -34,7 +34,7 @@ internal static class ScreenshotMode
         Application.SetCompatibleTextRenderingDefault(false);
 
         int dpi;
-        using (Bitmap shot = Render(new SampleEngine(wuberVersion), out dpi))
+        using (Bitmap shot = Render(new SampleEngine(soulcabVersion), out dpi))
         {
             if (dpi != 96)
             {
@@ -82,9 +82,9 @@ internal static class ScreenshotMode
         private static readonly DateTimeOffset Fetched = new(DateTime.Today.AddHours(11).AddMinutes(13));
         private readonly string _lastSent;
 
-        public SampleEngine(string wuberVersion)
+        public SampleEngine(string soulcabVersion)
         {
-            GameInfo = new GameInstallInfo(true, null, wuberVersion, null, Array.Empty<string>(), null);
+            GameInfo = new GameInstallInfo(true, null, null, null, Array.Empty<string>(), null) { Addons = [new InstalledAddon(GameAddon.Soulcab, soulcabVersion)] };
             Settings = new HelperSettings { Install = "sample", StartWithWindows = true };
             Settings.Characters.Add(new CharacterChoice { Name = SampleNames[0], Realm = "EU-PvE", Faction = "H", Role = "d", Ticked = true, WasListed = true, RealmPicked = true });
             Settings.Characters.Add(new CharacterChoice { Name = SampleNames[1], Realm = "EU-PvE", Faction = "A", Role = "r", Ticked = true, WasListed = true, RealmPicked = true });

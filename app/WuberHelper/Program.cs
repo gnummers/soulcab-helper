@@ -6,6 +6,13 @@ namespace WuberHelper;
 
 internal static class Program
 {
+    internal const string OwnLock = @"Local\SoulcabHelper_SingleInstance";
+    /// <summary>The lock the original Wuber Helper takes when it starts.</summary>
+    internal const string OriginalHelperLock = @"Local\WuberHelper_SingleInstance";
+    internal const string OriginalHelperRunsText =
+        "The original Wuber Helper is running, and only one of the two can run at a time.\n\n" +
+        "Quit it from its icon near the clock, and turn off its \"Start with Windows\". Then open Soulcab Helper again.";
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -26,8 +33,16 @@ internal static class Program
             return RunSelfCheckFolder(args[1]);
         }
 
-        using var singleInstance = new Mutex(true, @"Local\WuberHelper_SingleInstance", out bool createdNew);
-        if (!createdNew) return 0;
+        using var singleInstance = new Mutex(true, OwnLock, out bool first);
+        if (!first) return 0;
+        // Both Helpers write the same data file for the game. Holding the original's lock keeps it from starting beside this one.
+        using var originalHelper = new Mutex(true, OriginalHelperLock, out bool alone);
+        if (!alone)
+        {
+            ApplicationConfiguration.Initialize();
+            MessageBox.Show(OriginalHelperRunsText, "Soulcab Helper", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return 0;
+        }
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => LogUnhandledError("UI", e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>

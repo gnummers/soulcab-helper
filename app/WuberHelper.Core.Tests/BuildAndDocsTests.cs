@@ -44,8 +44,8 @@ public sealed class BuildAndDocsTests
 
         Assert.Contains("## How to install", text, StringComparison.Ordinal);
         Assert.Contains("Join the Soulcab list", text, StringComparison.Ordinal);
-        Assert.Contains("We are in the process of getting a certificate, so soon the app will not need this step.", text, StringComparison.Ordinal);
-        Assert.Contains("we are getting a certificate; see", text, StringComparison.Ordinal);
+        Assert.Contains("not code-signed", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("getting a certificate", text, StringComparison.Ordinal);
         Assert.True(
             text.IndexOf("## How to install", StringComparison.Ordinal) < text.IndexOf("## What it reads", StringComparison.Ordinal),
             "## How to install must appear before ## What it reads.");
@@ -68,7 +68,7 @@ public sealed class BuildAndDocsTests
         Assert.DoesNotContain("PR #", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("job ", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("!", text, StringComparison.Ordinal);
-        Assert.False(Regex.IsMatch(text, @"\bfree\b", RegexOptions.IgnoreCase), "DOWNLOAD.md must not call Wuber 'free'.");
+        Assert.False(Regex.IsMatch(text, @"\bfree\b", RegexOptions.IgnoreCase), "DOWNLOAD.md must not call the Helper 'free'.");
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public sealed class BuildAndDocsTests
         Assert.DoesNotContain("job ", notes, StringComparison.OrdinalIgnoreCase);
 
         string rendered = notes.Replace("{{VERSION}}", "1.2.3", StringComparison.Ordinal);
-        Assert.Contains("WuberHelper-1.2.3.zip", rendered, StringComparison.Ordinal);
+        Assert.Contains("SoulcabHelper-1.2.3.zip", rendered, StringComparison.Ordinal);
         Assert.DoesNotContain("{{", rendered, StringComparison.Ordinal);
 
         string script = File.ReadAllText(Path.Combine(root, "ci.ps1"));

@@ -42,11 +42,11 @@ public sealed class WindowTests
     private sealed class FakeStartupRegistry : IStartupRegistry
     {
         public Dictionary<string, string> HkcuRunValues { get; } = new(StringComparer.Ordinal);
-        public bool IsEnabled() => HkcuRunValues.ContainsKey("WuberHelper");
+        public bool IsEnabled() => HkcuRunValues.ContainsKey("SoulcabHelper");
         public void SetEnabled(bool enabled)
         {
-            if (enabled) HkcuRunValues["WuberHelper"] = "\"WuberHelper.exe\"";
-            else HkcuRunValues.Remove("WuberHelper");
+            if (enabled) HkcuRunValues["SoulcabHelper"] = "\"SoulcabHelper.exe\"";
+            else HkcuRunValues.Remove("SoulcabHelper");
         }
     }
 
@@ -150,7 +150,7 @@ public sealed class WindowTests
             form.ShowUpdate(new HelperRelease("9.0.0", "https://soulcab.online/helper/"), () => dismissed++);
             Application.DoEvents();
             Assert.True(form.updateRow.Visible);
-            Assert.Equal("Wuber Helper 9.0.0 is out:", form.updateLabel.Text);
+            Assert.Equal("Soulcab Helper 9.0.0 is out:", form.updateLabel.Text);
             Assert.Equal("Get it", form.getUpdateButton.Text);
 
             form.getUpdateButton.PerformClick();
@@ -1778,7 +1778,7 @@ public sealed class WindowTests
             Application.DoEvents();
 
             Label titleLbl = GetAllControls(form).OfType<Label>().Single(l => l.Name == "headerTitleLabel");
-            Assert.Equal($"Wuber Helper {Program.GetDisplayVersion()}", titleLbl.Text);
+            Assert.Equal($"Soulcab Helper {Program.GetDisplayVersion()}", titleLbl.Text);
         });
     }
 
@@ -1997,7 +1997,7 @@ public sealed class WindowTests
         string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
         string manifestPath = Path.Combine(repoRoot, "WuberHelper", "app.manifest");
         string xml = File.ReadAllText(manifestPath);
-        Assert.Contains("version=\"1.1.7.0\"", xml, StringComparison.Ordinal);
+        Assert.Contains("version=\"1.2.0.0\"", xml, StringComparison.Ordinal);
     }
 
     [Fact]

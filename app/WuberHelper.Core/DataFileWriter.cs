@@ -306,7 +306,7 @@ public static partial class DataFileWriter
         string tocPath = Path.Combine(addonDir, "WuberHelper.toc");
         MakeWritable(tocPath);
         File.WriteAllText(tocPath,
-            $"## Interface: {(interfaceVersion is > 0 ? interfaceVersion.Value : 16001)}\n## Title: Wuber Helper data\n## Notes: Names from the Wuber Helper. Data only.\nData.lua\n", utf8);
+            $"## Interface: {(interfaceVersion is > 0 ? interfaceVersion.Value : 16001)}\n## Title: Soulcab Helper data\n## Notes: Names from the Soulcab Helper. Data only.\nData.lua\n", utf8);
 
         long maxMade = 0;
         var sb = new StringBuilder();
@@ -341,7 +341,7 @@ public static partial class DataFileWriter
         // The addon drops these from its waiting list. Only well-formed ids go into the Lua file.
         string sentIds = string.Join(',', (feedbackSent ?? []).Where(FeedbackRules.IsValidId));
         string sent = sentIds.Length > 0 ? $" feedbackSent = {LuaString(sentIds)}," : string.Empty;
-        string content = $"-- Written by the Wuber Helper. Data only. Safe to delete.\nWuberHelperData = {{ v = 1, made = {maxMade}, checked = {checkedTs},{helper}{sent}\n{sb}{HoursBlock(written)}{ChannelsBlock(written)}{ServersLine(servers)}}}\n";
+        string content = $"-- Written by the Soulcab Helper. Data only. Safe to delete.\nWuberHelperData = {{ v = 1, made = {maxMade}, checked = {checkedTs},{helper}{sent}\n{sb}{HoursBlock(written)}{ChannelsBlock(written)}{ServersLine(servers)}}}\n";
         WriteDataFile(addonDir, content, beforeSwap);
     }
 

@@ -49,14 +49,14 @@ public sealed class StorePackageTests
 
         XElement? identity = root.Element(pkgNs + "Identity");
         Assert.NotNull(identity);
-        Assert.Equal("Wuber.WuberHelper", identity.Attribute("Name")?.Value);
-        Assert.Equal("CN=A61F6DEB-3EBD-4BA3-9A4A-D492B002AD84", identity.Attribute("Publisher")?.Value);
+        Assert.Equal("Soulcab.SoulcabHelper", identity.Attribute("Name")?.Value);
+        Assert.Equal("CN=Soulcab", identity.Attribute("Publisher")?.Value);
         Assert.Equal("x64", identity.Attribute("ProcessorArchitecture")?.Value);
 
         XElement? props = root.Element(pkgNs + "Properties");
         Assert.NotNull(props);
-        Assert.Equal("Wuber Helper", props.Element(pkgNs + "DisplayName")?.Value);
-        Assert.Equal("Wuber", props.Element(pkgNs + "PublisherDisplayName")?.Value);
+        Assert.Equal("Soulcab Helper", props.Element(pkgNs + "DisplayName")?.Value);
+        Assert.Equal("Soulcab", props.Element(pkgNs + "PublisherDisplayName")?.Value);
         Assert.Equal(@"Assets\StoreLogo.png", props.Element(pkgNs + "Logo")?.Value);
 
         XElement? tdf = root.Element(pkgNs + "Dependencies")?.Element(pkgNs + "TargetDeviceFamily");
@@ -71,12 +71,12 @@ public sealed class StorePackageTests
 
         XElement? app = root.Element(pkgNs + "Applications")?.Element(pkgNs + "Application");
         Assert.NotNull(app);
-        Assert.Equal("WuberHelper.exe", app.Attribute("Executable")?.Value);
+        Assert.Equal("SoulcabHelper.exe", app.Attribute("Executable")?.Value);
         Assert.Equal("Windows.FullTrustApplication", app.Attribute("EntryPoint")?.Value);
 
         XElement? visual = app.Element(uapNs + "VisualElements");
         Assert.NotNull(visual);
-        Assert.Equal("Wuber Helper", visual.Attribute("DisplayName")?.Value);
+        Assert.Equal("Soulcab Helper", visual.Attribute("DisplayName")?.Value);
         Assert.Equal(@"Assets\Square44x44Logo.png", visual.Attribute("Square44x44Logo")?.Value);
         Assert.Equal(@"Assets\Square150x150Logo.png", visual.Attribute("Square150x150Logo")?.Value);
         Assert.Equal(@"Assets\Wide310x150Logo.png", visual.Element(uapNs + "DefaultTile")?.Attribute("Wide310x150Logo")?.Value);
@@ -85,7 +85,7 @@ public sealed class StorePackageTests
             .Elements(desktopNs + "Extension")
             .FirstOrDefault(e => e.Attribute("Category")?.Value == "windows.startupTask");
         Assert.NotNull(startupExt);
-        Assert.Equal("WuberHelperStartup", startupExt.Element(desktopNs + "StartupTask")?.Attribute("TaskId")?.Value);
+        Assert.Equal("SoulcabHelperStartup", startupExt.Element(desktopNs + "StartupTask")?.Attribute("TaskId")?.Value);
     }
 
     [Fact]
@@ -109,14 +109,16 @@ public sealed class StorePackageTests
     }
 
     [Fact]
-    public void ReleaseScript_BuildsUnsignedMsixAndAttachesToDraftRelease()
+    public void ReleaseScript_ChecksTheMsixPackage_ButDoesNotReleaseIt()
     {
         string path = Path.Combine(FindRepoRoot(), "ci.ps1");
         Assert.True(File.Exists(path), $"Missing {path}");
         string script = File.ReadAllText(path);
 
         Assert.Contains("build-msix.ps1", script, StringComparison.Ordinal);
-        Assert.Contains(".msixupload", script, StringComparison.Ordinal);
+        // Windows refuses to install an unsigned package, so it is no use to players on the release page.
+        Assert.Contains("Build-App $tree $out $version -NoMsix", script, StringComparison.Ordinal);
+        Assert.DoesNotContain(".msixupload", script, StringComparison.Ordinal);
         Assert.Contains("'--draft'", script, StringComparison.Ordinal);
         Assert.DoesNotContain("signtool", script, StringComparison.OrdinalIgnoreCase);
     }

@@ -8,17 +8,23 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Resources\wuber.ico</ApplicationIcon>
-    <Version>1.1.7</Version>
+    <ApplicationIcon>Resources\soulcab.ico</ApplicationIcon>
+    <Version>1.2.0</Version>
+    <AssemblyName>SoulcabHelper</AssemblyName>
+    <AssemblyTitle>Soulcab Helper</AssemblyTitle>
+    <Product>Soulcab Helper</Product>
+    <Company>Soulcab</Company>
+    <Description>Soulcab Helper</Description>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resources\wuber.ico" />
+    <EmbeddedResource Include="Resources\soulcab.ico" />
     <EmbeddedResource Include="Resources\logo-96.png" />
-    <EmbeddedResource Include="Resources\portal-256.png" />
+    <EmbeddedResource Include="Resources\crystal-160.png" />
+    <EmbeddedResource Include="Resources\wheel-256.png" />
   </ItemGroup>
 
   <ItemGroup>

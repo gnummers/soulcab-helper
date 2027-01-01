@@ -78,7 +78,7 @@ internal static class WuberTheme
         form.BackColor = Night;
         form.ForeColor = Text;
         form.Font = UiFont;
-        _appIcon ??= LoadIcon("WuberHelper.Resources.wuber.ico");
+        _appIcon ??= LoadIcon("WuberHelper.Resources.soulcab.ico");
         if (_appIcon is not null) form.Icon = _appIcon;
         form.HandleCreated += (_, _) =>
         {
@@ -446,7 +446,7 @@ internal sealed class PortalControl : Control
     internal const int CrestLogicalPx = 112;
     private readonly bool _crestMode;
     private readonly System.Windows.Forms.Timer _timer;
-    private readonly Image? _portalImg;
+    private readonly Image? _wheelImg;
     private readonly Image? _crestImg;
     private float _phase;
     private int _count;
@@ -456,9 +456,8 @@ internal sealed class PortalControl : Control
     private readonly GraphicsPath _glowPath = new();
     private PathGradientBrush? _glowBrush;
     private Size _glowSize;
-    private readonly SolidBrush _greenMote = new(Color.FromArgb(190, 164, 232, 92));
+    private readonly SolidBrush _goldMote = new(Color.FromArgb(190, 249, 197, 62));
     private readonly SolidBrush _purpleMote = new(Color.FromArgb(200, 205, 125, 245));
-    private readonly GraphicsPath _crestClip = new();
     private readonly SolidBrush _coreBrush = new(Color.FromArgb(242, 14, 12, 26));
     private readonly Pen _goldPen = new(Color.FromArgb(185, 249, 197, 62), 1.5f);
     private (Size Size, string Text, BadgeLayout Layout, Font Number, Font Label)? _badge;
@@ -470,8 +469,8 @@ internal sealed class PortalControl : Control
         SetStyle(ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
         ApplyDpiScale(96);
-        _portalImg = WuberTheme.LoadImage("WuberHelper.Resources.portal-256.png");
-        _crestImg = crestMode ? WuberTheme.LoadImage("WuberHelper.Resources.logo-96.png") : null;
+        _wheelImg = WuberTheme.LoadImage("WuberHelper.Resources.wheel-256.png");
+        _crestImg = crestMode ? WuberTheme.LoadImage("WuberHelper.Resources.crystal-160.png") : null;
         _timer = new System.Windows.Forms.Timer { Interval = 33 };
         _timer.Tick += (_, _) =>
         {
@@ -631,21 +630,21 @@ internal sealed class PortalControl : Control
                 _glowBrush?.Dispose();
                 _glowPath.Reset();
                 _glowPath.AddEllipse(2, 2, Width - 4, Height - 4);
-                _glowBrush = new PathGradientBrush(_glowPath) { SurroundColors = [Color.FromArgb(0, 93, 242, 138)] };
+                _glowBrush = new PathGradientBrush(_glowPath) { SurroundColors = [Color.FromArgb(0, 136, 63, 218)] };
                 _glowSize = Size;
             }
             _glowBrush.CenterColor = Color.FromArgb((int)(120 * pulse), 136, 63, 218);
             g.FillEllipse(_glowBrush, 2, 2, Width - 4, Height - 4);
         }
 
-        if (_portalImg is not null)
+        if (_wheelImg is not null)
         {
             float angle = -(_phase * 45f) % 360f;
             GraphicsState st = g.Save();
             g.TranslateTransform(cx, cy);
             g.RotateTransform(angle);
             float s = Width * 0.88f;
-            g.DrawImage(_portalImg, -s / 2f, -s / 2f, s, s);
+            g.DrawImage(_wheelImg, -s / 2f, -s / 2f, s, s);
             g.Restore(st);
         }
 
@@ -656,17 +655,13 @@ internal sealed class PortalControl : Control
                 float a = -_phase * 0.9f + i * (MathF.PI * 2f / 8f);
                 float r = Width * 0.34f + 4f * MathF.Sin(_phase * 2f + i);
                 float mx = cx + MathF.Cos(a) * r, my = cy + MathF.Sin(a) * r;
-                g.FillEllipse(i % 3 == 0 ? _greenMote : _purpleMote, mx - 1.5f, my - 1.5f, 3f, 3f);
+                g.FillEllipse(i % 3 == 0 ? _goldMote : _purpleMote, mx - 1.5f, my - 1.5f, 3f, 3f);
             }
             if (_crestImg is not null)
             {
                 float bob = _paused ? 0f : MathF.Sin(_phase * 1.1f) * 2.5f;
-                float cs = Width * 0.44f;
-                _crestClip.Reset();
-                _crestClip.AddEllipse(cx - cs / 2f, cy - cs / 2f + bob, cs, cs);
-                g.SetClip(_crestClip);
+                float cs = Width * 0.58f;
                 g.DrawImage(_crestImg, cx - cs / 2f, cy - cs / 2f + bob, cs, cs);
-                g.ResetClip();
             }
         }
         else
@@ -701,8 +696,7 @@ internal sealed class PortalControl : Control
             if (_form is not null) { _form.VisibleChanged -= OnFormChanged; _form.Resize -= OnFormChanged; _form = null; }
             _glowBrush?.Dispose();
             _glowPath.Dispose();
-            _crestClip.Dispose();
-            _greenMote.Dispose();
+            _goldMote.Dispose();
             _purpleMote.Dispose();
             _coreBrush.Dispose();
             _goldPen.Dispose();
@@ -847,7 +841,7 @@ public class ThemedForm : Form
         Padding = new Padding(2);
         DoubleBuffered = true;
         WuberTheme.ApplyDarkChrome(this);
-        Text = "Wuber Helper";
+        Text = "Soulcab Helper";
 
         TitleBar = new Panel
         {
@@ -874,7 +868,7 @@ public class ThemedForm : Form
         };
         _titleLabel = new Label
         {
-            Text = "Wuber Helper",
+            Text = "Soulcab Helper",
             AutoSize = true,
             Font = WuberTheme.UiBold,
             ForeColor = WuberTheme.Text,
