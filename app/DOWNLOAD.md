@@ -48,18 +48,10 @@ It never sends your account folder name, file paths, gold, rides, notes, blocks,
 
 ## Windows will warn: the file is not signed yet. Check it first:
 
-The app is not code-signed yet (we are getting a certificate; see [CODE_SIGNING.md](../CODE_SIGNING.md)), so Windows SmartScreen shows a warning when you run it. Before clicking **More info** and **Run anyway**, verify the zip against this release:
+The app is not code-signed yet (we are getting a certificate; see [CODE_SIGNING.md](../CODE_SIGNING.md)), so Windows SmartScreen shows a warning when you run it. Before clicking **More info** and **Run anyway**, check the zip's SHA-256 checksum in PowerShell and compare it with the `.sha256` file on this release page:
 
-1. **Check the SHA-256 checksum** in PowerShell and compare it with the `.sha256` file on this release page:
-
-   ```powershell
-   Get-FileHash WuberHelper-<version>.zip -Algorithm SHA256
-   ```
-
-2. **Check the build record** against the public source repository using the GitHub CLI:
-
-   ```powershell
-   gh attestation verify WuberHelper-<version>.zip -R WuberAddon/wuber-helper
-   ```
+```powershell
+Get-FileHash WuberHelper-<version>.zip -Algorithm SHA256
+```
 
 Source code: [github.com/WuberAddon/wuber-helper](https://github.com/WuberAddon/wuber-helper)

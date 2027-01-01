@@ -8,10 +8,14 @@ How a Helper release is made (the steps 1.1.4 and 1.1.5 followed), with the webs
    `app/WuberHelper.Tests/WindowTests.cs`.
 3. **Notes.** Player text in `app/RELEASE-NOTES.md` (and `app/STORE-LISTING.md` / `app/DOWNLOAD.md` when what the app sends
    changes). Plain words, for players only.
-4. **Checks.** `dotnet test app/WuberHelper.sln` (SDK 10) passes on the release branch.
-5. **Build.** `dotnet publish app/WuberHelper/WuberHelper.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
-   -p:EnableCompressionInSingleFile=true -p:Version=<x.y.z>`, then the zip and its `.sha256`, and `app/msix/build-msix.ps1 -MakeUpload`
-   for the Store (the same steps as `.github/workflows/release.yml`). A `v<x.y.z>` tag runs that workflow and makes a draft release.
+4. **Checks.** `powershell -ExecutionPolicy Bypass -File ci.ps1` passes on the release branch: the service's tests, the app's tests
+   (SDK 10), the single-file exe, its `--version` and `--screenshot`, and the MSIX package. There are no GitHub Actions; this script
+   is the CI (`-Changed` runs only the parts that differ from main).
+5. **Build.** Tag the release commit `v<x.y.z>` (the maintainer's), then
+   `powershell -ExecutionPolicy Bypass -File ci.ps1 release -Tag v<x.y.z>`. It builds the tag in a clean worktree and puts the zip, its
+   `.sha256`, the `.msix` and `.msixupload` for the Store, the release notes and the window picture into `release-out/`. Try
+   that build out. With the tag pushed, the same command with `-Draft` then makes the draft release on GitHub from those very files.
+   It never publishes.
 6. **Website picture.** From the release build, make the picture of the main window for the website:
 
    ```
@@ -23,7 +27,7 @@ How a Helper release is made (the steps 1.1.4 and 1.1.5 followed), with the webs
    aspect, and open a pull request on the Wuber repository replacing `site/assets/img/helper-window.webp` (and the picture's
    `width`/`height` in `site/pages/helper.html` when they change). Look at the picture before the PR: sample names only,
    nothing cut off. The maintainer's PC has a job tool, `helper-site-shot.py`, that does this whole step, site tests and
-   gate included. The release workflow also renders the picture and keeps it as the run's `helper-window` artifact.
-7. **Release PR and draft release.** Open the release PR (not merged until the maintainer says the release goes out) and a
-   draft GitHub release with the zip, `.sha256`, `.msix` and `.msixupload`. Publishing, the tag, the Store submission and
+   gate included. `ci.ps1 release` also renders the picture, as `release-out/helper-window.png`.
+7. **Release PR and draft release.** Open the release PR (not merged until the maintainer says the release goes out). The draft
+   GitHub release is the one that `-Draft` made in step 5, with the zip, `.sha256`, `.msix` and `.msixupload`; make no second one. Publishing, the tag, the Store submission and
    the "latest version" change for the list service are the maintainer's.

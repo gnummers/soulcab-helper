@@ -109,17 +109,16 @@ public sealed class StorePackageTests
     }
 
     [Fact]
-    public void ReleaseWorkflow_BuildsUnsignedMsixAndAttachesToDraftRelease()
+    public void ReleaseScript_BuildsUnsignedMsixAndAttachesToDraftRelease()
     {
-        string path = Path.Combine(FindRepoRoot(), ".github", "workflows", "release.yml");
+        string path = Path.Combine(FindRepoRoot(), "ci.ps1");
         Assert.True(File.Exists(path), $"Missing {path}");
-        string yml = File.ReadAllText(path);
+        string script = File.ReadAllText(path);
 
-        Assert.Contains("build-msix.ps1", yml, StringComparison.Ordinal);
-        Assert.Contains(".msixupload", yml, StringComparison.Ordinal);
-        Assert.Contains("gh release upload", yml, StringComparison.Ordinal);
-        Assert.DoesNotContain("signtool", yml, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("secrets.", yml, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("build-msix.ps1", script, StringComparison.Ordinal);
+        Assert.Contains(".msixupload", script, StringComparison.Ordinal);
+        Assert.Contains("'--draft'", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("signtool", script, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

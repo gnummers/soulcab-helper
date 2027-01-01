@@ -39,7 +39,8 @@ public sealed class BuildAndDocsTests
         Assert.Contains("within a few seconds", serviceText, StringComparison.Ordinal);
         Assert.Contains("30 days", serviceText, StringComparison.Ordinal);
         Assert.Contains("Get-FileHash", text, StringComparison.Ordinal);
-        Assert.Contains("gh attestation verify", text, StringComparison.Ordinal);
+        // the app is built on the maintainer's PC, so there is no build record on GitHub to check
+        Assert.DoesNotContain("attestation", text, StringComparison.OrdinalIgnoreCase);
 
         Assert.Contains("## How to install", text, StringComparison.Ordinal);
         Assert.Contains("Join the Wuber list", text, StringComparison.Ordinal);
@@ -71,21 +72,18 @@ public sealed class BuildAndDocsTests
     }
 
     [Fact]
-    public void ReleaseWorkflow_TagOnly_HasRequiredPermissionsAndDraftRelease()
+    public void ReleaseScript_BuildsTheTagAndMakesOnlyADraft()
     {
-        string path = Path.Combine(FindRepoRoot(), ".github", "workflows", "release.yml");
+        string path = Path.Combine(FindRepoRoot(), "ci.ps1");
         Assert.True(File.Exists(path), $"Missing {path}");
-        string yml = File.ReadAllText(path);
+        string script = File.ReadAllText(path);
 
-        Assert.Contains("tags:", yml, StringComparison.Ordinal);
-        Assert.Contains("v*", yml, StringComparison.Ordinal);
-        Assert.Contains("contents: write", yml, StringComparison.Ordinal);
-        Assert.Contains("id-token: write", yml, StringComparison.Ordinal);
-        Assert.Contains("attestations: write", yml, StringComparison.Ordinal);
-        Assert.Contains("actions/attest-build-provenance", yml, StringComparison.Ordinal);
-        Assert.Contains("dotnet publish", yml, StringComparison.Ordinal);
-        Assert.Contains("gh release create", yml, StringComparison.Ordinal);
-        Assert.Contains("--draft", yml, StringComparison.Ordinal);
+        Assert.Contains("refs/tags/$Tag^{commit}", script, StringComparison.Ordinal);
+        Assert.Contains("'worktree', 'add'", script, StringComparison.Ordinal);
+        Assert.Contains("'publish'", script, StringComparison.Ordinal);
+        Assert.Contains("Get-FileHash", script, StringComparison.Ordinal);
+        Assert.Contains("'release', 'create'", script, StringComparison.Ordinal);
+        Assert.Contains("'--verify-tag', '--draft'", script, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -107,14 +105,15 @@ public sealed class BuildAndDocsTests
     }
 
     [Fact]
-    public void AppWorkflow_RunsPublishAndVersionSmokeCheck()
+    public void AppChecks_RunPublishAndVersionSmokeCheck()
     {
-        string path = Path.Combine(FindRepoRoot(), ".github", "workflows", "app.yml");
+        string path = Path.Combine(FindRepoRoot(), "ci.ps1");
         Assert.True(File.Exists(path), $"Missing {path}");
-        string yml = File.ReadAllText(path);
+        string script = File.ReadAllText(path);
 
-        Assert.Contains("dotnet publish", yml, StringComparison.Ordinal);
-        Assert.Contains("--version", yml, StringComparison.Ordinal);
+        Assert.Contains("'test', 'WuberHelper.sln'", script, StringComparison.Ordinal);
+        Assert.Contains("-p:PublishSingleFile=true", script, StringComparison.Ordinal);
+        Assert.Contains("--version", script, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -142,7 +141,7 @@ public sealed class BuildAndDocsTests
     }
 
     [Fact]
-    public void ReleaseNotes_TemplateHasVersionPlaceholderAndWorkflowFillsIt()
+    public void ReleaseNotes_TemplateHasVersionPlaceholderAndReleaseScriptFillsIt()
     {
         string root = FindRepoRoot();
         string notesPath = Path.Combine(root, "app", "RELEASE-NOTES.md");
@@ -159,11 +158,10 @@ public sealed class BuildAndDocsTests
         Assert.Contains("WuberHelper-1.2.3.zip", rendered, StringComparison.Ordinal);
         Assert.DoesNotContain("{{", rendered, StringComparison.Ordinal);
 
-        string workflowPath = Path.Combine(root, ".github", "workflows", "release.yml");
-        string yml = File.ReadAllText(workflowPath);
-        Assert.Contains("app/RELEASE-NOTES.md", yml, StringComparison.Ordinal);
-        Assert.Contains("{{VERSION}}", yml, StringComparison.Ordinal);
-        Assert.Contains("{{", yml, StringComparison.Ordinal);
-        Assert.DoesNotContain("--notes-file app/DOWNLOAD.md", yml, StringComparison.Ordinal);
+        string script = File.ReadAllText(Path.Combine(root, "ci.ps1"));
+        Assert.Contains("app/RELEASE-NOTES.md", script, StringComparison.Ordinal);
+        Assert.Contains("{{VERSION}}", script, StringComparison.Ordinal);
+        Assert.Contains("{{", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("--notes-file app/DOWNLOAD.md", script, StringComparison.Ordinal);
     }
 }

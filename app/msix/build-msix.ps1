@@ -78,6 +78,7 @@ if (Test-Path -LiteralPath $msixPath) {
 }
 
 & $makeAppx pack /o /d $stageDir /p $msixPath
+Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
 if ($LASTEXITCODE -ne 0) {
     throw "makeappx.exe failed with exit code $LASTEXITCODE"
 }
