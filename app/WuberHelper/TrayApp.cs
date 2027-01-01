@@ -98,7 +98,7 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
     public void AttachWatcher()
     {
         _watcher?.Dispose();
-        _watcher = GameInfo.Found && GameInfo.SavedFiles.Count > 0 ? new SavedFileWatcher(GameInfo.SavedFiles) : null;
+        _watcher = GameInfo.Found && GameInfo.SavedFiles.Count > 0 ? new SavedFileWatcher(GameFolders.FilesToWatch(GameInfo.SavedFiles)) : null;
         if (_watcher is not null && GameInfo.ClientFolder is not null)
             _engine.AttachWatcher(_watcher, ReadSnapshots, GameInfo.ClientFolder, GameInfo.InterfaceVersion);
     }
@@ -128,7 +128,8 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
         IReadOnlyList<string> files = GameInfo.SavedFiles;
         _savedFiles.KeepOnly(files);
         // Unchanged files are not parsed again: the window and the sends ask for them often, and they can be large.
-        return SavedCopies.Arrange(files.Select(f => (Path: f, _savedFiles.Read(f).Snapshot)).Where(r => r.Snapshot is not null).Select(r => (r.Path, r.Snapshot!)));
+        return SavedCopies.Arrange(files.Select(f => new SavedRead(f, _savedFiles.Read(f).Snapshot)).ToList(),
+            GameInfo.Addons.Select(a => a.Addon).ToList(), Settings.Characters.ToList());
     }
 
     /// <summary>
@@ -149,12 +150,12 @@ internal sealed class CoreEngineAdapter : IHelperEngine, IDisposable
             }
             else
             {
+                (IReadOnlyList<InstalledAddon> addons, int? iface) = GameFolders.AddonsIn(GameInfo.ClientFolder);
+                // None at all: an addon updater is at work just now.
+                if (addons.Count > 0) GameInfo = GameInfo with { Addons = addons, InterfaceVersion = iface ?? GameInfo.InterfaceVersion };
                 IReadOnlyList<string> files = GameFolders.SavedFilesIn(GameInfo.ClientFolder);
                 if (files.SequenceEqual(GameInfo.SavedFiles, StringComparer.OrdinalIgnoreCase)) return;
-                (IReadOnlyList<InstalledAddon> addons, int? iface) = GameFolders.AddonsIn(GameInfo.ClientFolder);
                 GameInfo = GameInfo with { SavedFiles = files };
-                // A first saved file often means a newly installed addon. None at all: an addon updater is at work just now.
-                if (addons.Count > 0) GameInfo = GameInfo with { Addons = addons, InterfaceVersion = iface ?? GameInfo.InterfaceVersion };
             }
             // The files being watched are no longer the files there are.
             if (_watcher is not null || Settings.Characters.Count > 0) AttachWatcher();

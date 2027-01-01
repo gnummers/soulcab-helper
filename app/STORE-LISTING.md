@@ -31,7 +31,7 @@ Only seven things are sent:
 - A change is on the list within about a minute. Your Helper checks for changes when World of Warcraft starts, then every 15 minutes while it runs, and every three hours while it is closed (it looks at the names of running programs only to see whether the game is open). The game loads them at your next login or `/reload`.
 - If a quick update is ever missed, the list is rebuilt anyway within **15 minutes**.
 - Any character not confirmed by a Helper for **30 days** is removed automatically.
-- You can leave at any time by unticking characters, selecting **Take all my names off**, turning off **List me** in Wuber or Soulcab inside the game, or using **Take me off** on the website.
+- You can leave at any time by unticking characters, selecting **Take all my names off**, turning off **List me** in Wuber or **Let others pass on my name** in Soulcab inside the game, or using **Take me off** on the website.
 
 ## What's new in this version
 - RP-PvP characters can now join the list, in the EU and the US. Pick **EU-RPPvP** or **US-RPPvP** as the realm type.

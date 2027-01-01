@@ -339,7 +339,7 @@ public sealed class MainWindow : ThemedForm
         foreach (CharacterChoice c in shownChars)
         {
             bool listMe = CharacterMerge.TryListMe(listMeMap, c, out bool lm) ? lm : c.LastKnownListMe;
-            statusWidth = Math.Max(statusWidth, StatusWidth(GetCharacterStatus(c, listMe)));
+            statusWidth = Math.Max(statusWidth, StatusWidth(GetCharacterStatus(c, listMe, off: listMe ? null : OffRecord(fileChars, c))));
         }
 
         // The rows are made once per character and kept: a redraw only changes what is different on them. Making the
@@ -359,7 +359,8 @@ public sealed class MainWindow : ThemedForm
                 bool realmPicked = ListRules.IsValidRealmType(c.Realm)
                     && (c.RealmPicked || CharacterMerge.FileNamesRealm(listMeMap, c) || !CharacterMerge.FileHasName(listMeMap, c.Name));
                 bool picked = realmPicked && ListRules.IsValidFaction(c.Faction);
-                string status = GetCharacterStatus(c, listMe, picked);
+                CharacterRecord? off = listMe ? null : OffRecord(fileChars, c);
+                string status = GetCharacterStatus(c, listMe, picked, off);
 
                 if (!_rows.TryGetValue(c.Name, out CharacterRow? r))
                 {
@@ -369,6 +370,7 @@ public sealed class MainWindow : ThemedForm
                 r.Choice = c;
                 // A character seen for the first time is saved when the player picks something for it.
                 r.IsNew = newChars.Contains(c);
+                r.CanLiftOff = off is { CanLiftOff: true };
                 changed |= UpdateRow(r, listMe, realmPicked, picked, status, statusWidth);
                 wanted.Add(r);
 
@@ -478,6 +480,8 @@ public sealed class MainWindow : ThemedForm
         public CharacterChoice Choice { get; set; } = null!;
         public string ShownName { get; set; } = string.Empty;
         public bool IsNew { get; set; }
+        /// <summary>Turned off in an addon no longer in use: a tick here lists it all the same.</summary>
+        public bool CanLiftOff { get; set; }
         /// <summary>True while the redraw itself sets the boxes: those changes are not the player's.</summary>
         public bool Updating { get; set; }
         public int ShownRealm { get; set; }
@@ -525,6 +529,7 @@ public sealed class MainWindow : ThemedForm
             }
             KeepIfNew(r); // a character whose realm type and side the file says can be ticked with nothing picked by hand
             c.Ticked = cb.Checked;
+            if (cb.Checked && r.CanLiftOff) c.OptOutLiftedAt = DateTime.UtcNow;
             if (cb.Checked)
             {
                 _engine.Settings.PendingForget = false;
@@ -608,7 +613,7 @@ public sealed class MainWindow : ThemedForm
         {
             r.ShownName = CharacterName.Display(c.Name);
             if (r.Box.Text != r.ShownName) { r.Box.Text = r.ShownName; changed = true; }
-            bool enabled = listMe && (picked || c.Ticked);
+            bool enabled = (listMe || r.CanLiftOff) && (picked || c.Ticked);
             if (r.Box.Enabled != enabled) r.Box.Enabled = enabled;
             bool ticked = listMe && c.Ticked;
             if (r.Box.Checked != ticked) r.Box.Checked = ticked;
@@ -686,14 +691,21 @@ public sealed class MainWindow : ThemedForm
 
     internal const string ListOpensSoon = "This list opens soon. Nothing to do.";
 
-    private string GetCharacterStatus(CharacterChoice c, bool listMe, bool picked = true)
+    /// <summary>The saved character that has this one turned off: under its own realm type, else under any.</summary>
+    private static CharacterRecord? OffRecord(IReadOnlyList<CharacterRecord> fileChars, CharacterChoice c)
+    {
+        List<CharacterRecord> off = fileChars.Where(r => !r.ListMe && string.Equals(r.Name, c.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+        return off.FirstOrDefault(r => r.RealmType == c.Realm) ?? off.FirstOrDefault();
+    }
+
+    private string GetCharacterStatus(CharacterChoice c, bool listMe, bool picked = true, CharacterRecord? off = null)
     {
         // Sent, but the service has no list for this realm type yet: the next sends carry the character until it has.
         if (c.Ticked && listMe && c.SentUnconfirmed && !_engine.Settings.PendingForget && c.PreviousFaction is null && _engine.IsListNotOpen(c.Realm, c.Faction))
             return ListOpensSoon;
         bool waitingToSend = _engine.Settings.PendingForget || c.PendingOff || c.PendingOwnerOff || c.PreviousFaction is not null || (!c.Ticked && (c.WasListed || c.SentUnconfirmed)) || (c.Ticked && listMe && !c.WasListed);
         if (waitingToSend) return "Waiting to send";
-        if (!listMe) return $"\"List me\" is off in {_engine.GameInfo.ListMePlace}";
+        if (!listMe) return off?.OffText ?? _engine.GameInfo.ListMeOffText;
         if (!picked || !ListRules.IsValidRealmType(c.Realm) || !ListRules.IsValidFaction(c.Faction)) return "Pick realm type and side";
         if (c.WasListed) return "On the list";
         if (c.TakenOffOnSite && !c.Ticked) return "Taken off on wuber.io. Tick to list again.";

@@ -27,6 +27,8 @@ public sealed class CharacterChoice
     public bool RemovalAsked { get; set; }
     public bool PendingRelist { get; set; }
     public bool LastKnownListMe { get; set; } = true;
+    /// <summary>When the player ticked this character although an addon no longer in use has it turned off; a file that addon saves later counts again.</summary>
+    public DateTime? OptOutLiftedAt { get; set; }
     public bool PendingOff { get; set; }
     public bool PendingOwnerOff { get; set; }
     public bool SentUnconfirmed { get; set; }

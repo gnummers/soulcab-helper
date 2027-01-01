@@ -20,8 +20,8 @@ public sealed record GameInstallInfo(
         ? $"Wuber {WuberVersion}".TrimEnd()
         : string.Join(" and ", Addons.Select(a => $"{a.Addon.Name} {a.Version}".TrimEnd()));
 
-    /// <summary>Where the player finds "List me": the addon's name, or "the game" when there are two.</summary>
-    public string ListMePlace => Addons.Count switch { 0 => GameAddon.Wuber.Name, 1 => Addons[0].Addon.Name, _ => "the game" };
+    /// <summary>What the windows say about a character that is off when the saved files no longer tell where.</summary>
+    public string ListMeOffText => SavedCopies.OffText(Addons.Count == 0 ? [GameAddon.Wuber] : Addons.Select(a => a.Addon).ToList());
 
     /// <summary>How many account folders have a saved file; one folder can hold Wuber's and Soulcab's.</summary>
     public int AccountFolderCount => SavedFiles
@@ -212,6 +212,13 @@ public static class GameFolders
         }
         return OneEntryPerFile(files, fileIdentity);
     }
+
+    /// <summary>
+    /// The files to watch: both addons' names in every folder that has a saved file, so an addon's first file is noticed too.
+    /// </summary>
+    public static IReadOnlyList<string> FilesToWatch(IEnumerable<string> savedFiles) =>
+        savedFiles.Select(Path.GetDirectoryName).Where(d => !string.IsNullOrEmpty(d)).Distinct(StringComparer.OrdinalIgnoreCase)
+            .SelectMany(d => GameAddon.All.Select(a => Path.Combine(d!, a.SavedFileName))).ToList();
 
     /// <summary>
     /// Keeps the first path for each physical file. Players often point several account folders at one shared

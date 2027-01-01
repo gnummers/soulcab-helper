@@ -420,8 +420,23 @@ public sealed class RealFoldersWindowTests
             using var again = new FirstRunWindow(helper.Engine, () => { });
             ShowOffScreen(again);
             Assert.Equal("Game folder found. Wuber 2.9.9 and Soulcab 1.0.0 found.", again.GameLineText);
-            Assert.Contains("is off in the game", again.GetCharacterCheckBox("ivo brightwater")!.Text);
-            Assert.Single(again.ShownRows);
+            Assert.Contains("\"List me\" is off in Wuber", again.GetCharacterCheckBox("ivo brightwater")!.Text);
+            Assert.False(Assert.Single(again.ShownRows).CanTick);
+
+            // Wuber is no longer used: its old file still keeps the character off, until the player ticks it here.
+            Save("Soulcab", DateTime.UtcNow.AddMinutes(-5), listMe: true);
+            helper.Settings.Paused = true;
+            helper.Settings.Characters.Add(new CharacterChoice { Name = "ivo brightwater", Realm = "EU-PvE", Faction = "H", Role = "r", Ticked = true, WasListed = true });
+            using var main = new MainWindow(helper.Engine, new NoStartup());
+            ShowOffScreen(main);
+            CheckBox box = main.GetCharacterCheckBox("ivo brightwater")!;
+            Assert.Equal("Turned off in Wuber. Tick to list again.", main.GetCharacterStatusText("ivo brightwater"));
+            Assert.True(box.Enabled);
+            Assert.False(box.Checked);
+            box.Checked = true;
+            Application.DoEvents();
+            Assert.NotNull(helper.Settings.Characters[0].OptOutLiftedAt);
+            Assert.Equal("On the list", main.GetCharacterStatusText("ivo brightwater"));
         });
     }
 }

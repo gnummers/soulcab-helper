@@ -39,8 +39,11 @@ public sealed class SoulcabTests : IDisposable
 
     private GameInstallInfo Find() => GameFolders.Find(_root, () => null, Path.Combine(_root, "none"));
 
-    private IReadOnlyList<AccountSnapshot> Read() =>
-        SavedCopies.Arrange(Find().SavedFiles.Select(f => (f, SavedFileReader.ReadFile(f).Snapshot!)));
+    private IReadOnlyList<AccountSnapshot> Read(params CharacterChoice[] choices)
+    {
+        GameInstallInfo info = Find();
+        return SavedCopies.Arrange(info.SavedFiles.Select(f => new SavedRead(f, SavedFileReader.ReadFile(f).Snapshot)), info.Addons.Select(a => a.Addon).ToList(), choices);
+    }
 
     [Fact]
     public void SoulcabAlone_IsFoundAndRead()
@@ -55,7 +58,7 @@ public sealed class SoulcabTests : IDisposable
         Assert.Null(info.WuberVersion);
         Assert.Equal(16001, info.InterfaceVersion);
         Assert.Equal("Soulcab 1.0.0", info.AddonsText);
-        Assert.Equal("Soulcab", info.ListMePlace);
+        Assert.Equal("\"Let others pass on my name\" is off in Soulcab", info.ListMeOffText);
         Assert.Equal([saved], info.SavedFiles);
 
         AccountSnapshot snap = Assert.Single(Read());
@@ -78,30 +81,104 @@ public sealed class SoulcabTests : IDisposable
         Assert.Equal("Wuber 2.9.9 and Soulcab 1.0.0", info.AddonsText);
         Assert.Equal("2.9.9", info.WuberVersion);
         Assert.Equal(16002, info.InterfaceVersion);
-        Assert.Equal("the game", info.ListMePlace);
+        Assert.Equal("Listing is off in Wuber and Soulcab", info.ListMeOffText);
         Assert.Equal(3, info.SavedFiles.Count);
         Assert.Equal(2, info.AccountFolderCount);
     }
 
     [Theory]
-    // Soulcab played alone since: its file is the newer one.
-    [InlineData(3600, true, false, false)]
-    [InlineData(3600, false, true, true)]
-    // Wuber played alone since.
-    [InlineData(-3600, true, false, true)]
-    // Both saved at one logout: Wuber ran and Soulcab stood aside, whichever file the game wrote last.
-    [InlineData(1, true, false, true)]
-    [InlineData(1, false, true, false)]
-    [InlineData(0, true, false, true)]
-    [InlineData(-1, false, true, false)]
-    public void SameCharacterInBoth_IsOnce_AndTheAddonInUseDecidesListMe(int soulcabLaterSeconds, bool wuberListMe, bool soulcabListMe, bool expected)
+    [InlineData(3600)]
+    [InlineData(-3600)]
+    [InlineData(1)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void SameCharacterInBoth_IsOnce_AndOffInEitherIsOff(int soulcabLaterSeconds)
     {
         Install("Wuber", "2.9.9");
         Install("Soulcab", "1.0.0");
-        Save("Wuber", Logout, Char("ivo brightwater", wuberListMe));
-        Save("Soulcab", Logout.AddSeconds(soulcabLaterSeconds), Char("Ivo Brightwater", soulcabListMe));
+        foreach ((bool wuber, bool soulcab) in new[] { (true, true), (true, false), (false, true), (false, false) })
+        {
+            Save("Wuber", Logout, Char("ivo brightwater", wuber));
+            Save("Soulcab", Logout.AddSeconds(soulcabLaterSeconds), Char("Ivo Brightwater", soulcab));
+            CharacterRecord c = Assert.Single(CharacterMerge.Merge(Read()));
+            Assert.Equal(wuber && soulcab, c.ListMe);
+            if (!wuber && !soulcab) Assert.Equal("Listing is off in Wuber and Soulcab", c.OffText);
+        }
+    }
 
-        Assert.Equal(expected, Assert.Single(CharacterMerge.Merge(Read())).ListMe);
+    [Fact]
+    public void OffInTheAddonInUse_NamesItsOwnSwitch_AndCannotBeLifted()
+    {
+        Install("Wuber", "2.9.9");
+        Install("Soulcab", "1.0.0");
+        Save("Wuber", Logout, Char("ivo brightwater", true));
+        Save("Soulcab", Logout.AddHours(1), Char("ivo brightwater", false));
+        CharacterRecord c = Assert.Single(CharacterMerge.Merge(Read()));
+        Assert.Equal(("\"Let others pass on my name\" is off in Soulcab", false), (c.OffText, c.CanLiftOff));
+    }
+
+    [Fact]
+    public void OptOutInWuberThatIsGone_IsKeptWhenSoulcabStartsFresh_UntilThePlayerTicksIt()
+    {
+        Install("Soulcab", "1.0.0"); // Wuber was removed; only its saved file is left
+        Save("Wuber", Logout, Char("ivo brightwater", false));
+        Save("Soulcab", Logout.AddDays(1), Char("ivo brightwater", true));
+        var choice = new CharacterChoice { Name = "ivo brightwater", Realm = "EU-PvE", Faction = "H", Role = "d", Ticked = true, WasListed = true };
+        var settings = new HelperSettings { Install = new string('a', 32), Characters = [choice] };
+        SendPayload Payload() => PayloadBuilder.Build(Read(choice), settings, new Dictionary<(string Realm, string Faction), RealmList>());
+
+        CharacterRecord c = Assert.Single(CharacterMerge.Merge(Read(choice)));
+        Assert.Equal(("Turned off in Wuber. Tick to list again.", true), (c.OffText, c.CanLiftOff));
+        Assert.Empty(Payload().Chars);
+        Assert.Single(Payload().Off);
+
+        choice.OptOutLiftedAt = Logout.AddDays(2);
+        Assert.Single(Payload().Chars);
+
+        // Wuber is used again later and still has it off: that counts.
+        Save("Wuber", Logout.AddDays(3), Char("ivo brightwater", false));
+        Assert.Empty(Payload().Chars);
+        Assert.Null(choice.OptOutLiftedAt);
+    }
+
+    [Fact]
+    public void LiftedOptOut_LastsWhileSoulcabOnlyStandsAside()
+    {
+        Install("Wuber", "2.9.9");
+        Install("Soulcab", "1.0.0");
+        var choice = new CharacterChoice { Name = "ivo brightwater", OptOutLiftedAt = Logout };
+        Save("Wuber", Logout.AddDays(1), Char("ivo brightwater", true));
+        Save("Soulcab", Logout.AddDays(1).AddSeconds(1), Char("ivo brightwater", false));
+        Assert.True(Assert.Single(CharacterMerge.Merge(Read(choice))).ListMe);
+
+        Save("Soulcab", Logout.AddDays(2), Char("ivo brightwater", false));
+        Assert.False(Assert.Single(CharacterMerge.Merge(Read(choice))).ListMe);
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public void UnreadableWuberFile_HoldsSoulcabsCopyBack_UnlessWuberIsGone(bool wuberInstalled, int expected)
+    {
+        if (wuberInstalled) Install("Wuber", "2.9.9");
+        Install("Soulcab", "1.0.0");
+        File.WriteAllText(Save("Wuber", Logout, ""), "WuberDB = { broken");
+        Save("Soulcab", Logout.AddSeconds(1), Char("ivo brightwater", true));
+        Save("Soulcab", Logout, Char("lena duskmoor", true), "ACC2");
+        IReadOnlyList<CharacterRecord> all = CharacterMerge.Merge(Read());
+        Assert.Equal(expected, all.Count(c => c.Name == "ivo brightwater"));
+        Assert.Contains(all, c => c.Name == "lena duskmoor");
+    }
+
+    [Fact]
+    public async Task FirstSoulcabFile_IsNoticed()
+    {
+        string wuber = Save("Wuber", Logout, "");
+        TaskCompletionSource<string> seen = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        using SavedFileWatcher watcher = new(GameFolders.FilesToWatch([wuber]), settleMilliseconds: 50);
+        watcher.FileChanged += p => seen.TrySetResult(p);
+        string soulcab = Save("Soulcab", DateTime.UtcNow, "");
+        Assert.Equal(soulcab, await seen.Task.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
     [Fact]
